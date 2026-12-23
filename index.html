@@ -55,7 +55,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 #aff:has(select:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 #home::before{content:"";width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
 #syncBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
-#pied{margin-top:20px;font-size:13px;text-align:center}#pied a,#connexion a{color:var(--mute)}
+#connexion a{color:var(--mute)}
 #connexion{padding-block:24px 40px}#connexion h1{font-size:clamp(30px,8vw,42px);margin:0 0 22px;text-wrap:balance}#connexion .leg{font-size:14px}#connexion #cMsg:empty{display:none}
 .etapes{list-style:none;margin:0;padding:0}.etapes li{position:relative;display:flex;gap:16px;padding-bottom:18px}
 .etapes li:not(:last-child)::before{content:"";position:absolute;left:23px;top:48px;bottom:0;width:2px;background:var(--line)}
@@ -205,7 +205,6 @@ sel.addEventListener("change",()=>{pose(sel.value);try{localStorage.setItem("qcm
   </div></div></section>
   
   
-  <footer id="pied"><a href="confidentialite.html">Confidentialité</a></footer>
 </main>
 
 <style>
@@ -293,7 +292,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
   <p class="leg" id="cMsg" role="status"></p>
   <p class="leg">Ta progression est enregistrée sur ton propre Google Drive. Le site n'y voit aucun autre fichier, et personne d'autre ne reçoit tes réponses. <a href="confidentialite.html">Confidentialité</a></p>
   <button class="lnk" id="sansCompte" disabled>M'entraîner sans compte, sans rien enregistrer</button>
-  <details id="installer"><summary>Mettre le site sur ton écran d'accueil</summary><p><b>iPhone, avec Safari :</b> touche Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500V21h13V10.500H17"/></svg>, puis « Sur l'écran d'accueil ».</p><p><b>Android, avec Chrome :</b> touche le menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></details>
+  <details id="installer"><summary>Mettre le site sur ton écran d'accueil</summary><p><b>iPhone, avec Safari :</b> touche ••• si tu le vois, puis Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500V21h13V10.500H17"/></svg>, puis « Sur l'écran d'accueil ».</p><p><b>Android, avec Chrome :</b> touche le menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></details>
 </main>
 <main id="choix" class="wrap" hidden>
   <h2>Choisir les cours</h2>
@@ -469,14 +468,14 @@ select{-webkit-appearance:none;appearance:none}
 /* téléphone : l'accueil remplit l'écran, l'action principale prend la place libre */
 @media (max-width:640px){
 #accueil:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100vh - 61px - env(safe-area-inset-top,0px));min-height:calc(100dvh - 61px - env(safe-area-inset-top,0px))}
-#accueil:not([hidden]){justify-content:flex-start}#accueil #pied{margin-top:auto;padding-top:20px}
+#accueil:not([hidden]){justify-content:center}
 #accueil>*{flex:none}
 #accueil #statsBody .carte:last-child{margin-bottom:0}
-#accueil #semaine:not(.fait),#accueil #ctaBox{flex:1 0 auto;min-height:136px;max-height:220px}
+#accueil #semaine:not(.fait),#accueil #ctaBox{flex:3 0 auto;min-height:136px;max-height:300px}
 #accueil #semaine:not(.fait){margin-bottom:16px}#accueil #semaine:not(.fait) b{font-size:34px}
 #accueil #ctaBox{display:flex;margin-bottom:12px}#accueil #ctaBox .btn{font-size:26px}
 #accueil #stats:not([hidden])~#semaine:not(.fait),#accueil #stats:not([hidden])~#ctaBox{min-height:96px}
-#accueil #choisir{min-height:58px;font-size:18px;margin-bottom:4px}
+#accueil #choisir{flex:1 0 auto;min-height:58px;max-height:100px;font-size:18px;margin-bottom:4px}
 }
 #evH2{background:none;border:0;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;color:inherit;text-align:left}#evH2:disabled{cursor:default}
 .evTete{margin:0 0 10px}.evTete h3{flex:1}#progression .evTete #evTyp{width:auto;flex:0 1 auto;max-width:60%;min-height:44px;margin:0}
@@ -585,8 +584,9 @@ async function charge(){
   document.querySelectorAll(".typSel").forEach(s=>s.innerHTML=`<option value="">Tous les types de questions</option>`+TYPES.filter(t=>nt[t]).map(t=>`<option value="${esc(t)}">${esc(t)} (${nt[t]})</option>`).join(""))}
   document.querySelectorAll(".appSeg").forEach(x=>x.hidden=!B.some(q=>q.a));
   $("reviser").append($("secMats"));if(CO)$("compteBloc").after($("installer"));
+  if(innerHeight>screen.height*.93)$("installer").remove();   /* ouvert comme appli : iOS n'annonce pas « standalone » sans manifeste, mais la page y prend tout l'écran */
   if(!CO){$("sansCompte").disabled=false;return}
-  $("titre").textContent="Mes révisions";$("titre").classList.add("vh");$("brandSub").textContent="Mon espace";
+  $("titre").textContent="Mes révisions";$("titre").classList.add("vh");$("brandSub").hidden=true;
   $("go").onclick=entraine;$("choisir").onclick=versMatieres;
   await litDb();montre("accueil");
   /* la série du jour attend la sauvegarde en ligne, pour être la même sur tous les appareils */
