@@ -1,22 +1,34 @@
 /* Compte facultatif : la progression reste sur l'appareil et dans le dossier caché de l'appli, sur le Drive du visiteur.
    Aucun serveur. Sans compte, rien n'est enregistré. */
 (()=>{
-const CLIENT_ID="";   /* identifiant public, à créer dans Google Cloud ; ce n'est pas un secret */
+const CLIENT_ID="556756424990-rfsleukec5ul2jffiddtkvha7unp439n.apps.googleusercontent.com";   /* identifiant public, pas un secret */
 const SCOPE="https://www.googleapis.com/auth/drive.appdata",NOM="progression.json";
 const API="https://www.googleapis.com/drive/v3/",ENVOI="https://www.googleapis.com/upload/drive/v3/files";
 
-/* ---------- données : r = réponses « matière|question|instant » -> lettres ratées ; d = réglages « chemin » -> {v, t} ---------- */
-const vide=()=>({v:1,r:{},d:{}});
+/* ---------- données : r = réponses « matière|question|instant » -> lettres ratées ; d = réglages « chemin » -> {v, t} ;
+   g = lignées : une sauvegarde supprimée puis recréée change de lignée, ses anciennes copies ne s'y mélangent pas ---------- */
+const vide=()=>({v:1,g:[],r:{},d:{}});
 const objet=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const err=(code,message)=>Object.assign(new Error(message||code),{code});
+const texte=x=>typeof x==="string",textes=x=>Array.isArray(x)&&x.every(texte),nombre=Number.isFinite;
+/* forme attendue de chaque réglage ; ce qui n'y répond pas est écarté à la lecture */
+const FORMES={
+  "reglages/plan":v=>["jour","semaine"].includes(v.rythme)&&nombre(v.n)&&(v.serie===undefined||nombre(v.serie)),
+  "reglages/retenus":v=>nombre(v.j)&&textes(v.vus)&&(v.rates===undefined||textes(v.rates)),
+  "reglages/recue":v=>texte(v.p)&&nombre(v.n)&&textes(v.ids)&&(v.rev===undefined||nombre(v.rev)),
+  base:v=>["g","m","hors"].includes(v.t)&&texte(v.k)&&typeof v.on==="boolean",
+  faits:v=>texte(v.k)&&typeof v.actif==="boolean"&&/^\d{4}-\d\d-\d\d$/.test(v.date),
+  drapeaux:v=>texte(v.m)&&texte(v.id)
+};
+const forme=(k,v)=>{const f=FORMES[k]||/^(base|faits|drapeaux)\/[\w-]+$/.test(k)&&FORMES[k.split("/")[0]];return !!f&&(v===null||objet(v)&&f(v))};
 /* un fichier d'un format inconnu n'est jamais réécrit : on s'arrête */
-function lis(texte){
-  if(!texte||!texte.trim())return vide();
-  let x;try{x=JSON.parse(texte)}catch(e){throw err("illisible")}
+function lis(s){
+  if(!s||!s.trim())return vide();
+  let x;try{x=JSON.parse(s)}catch(e){throw err("illisible")}
   if(!objet(x)||x.v!==1||!objet(x.r)||!objet(x.d))throw err("illisible");
-  const e=vide();
+  const e=vide();if(textes(x.g))e.g=x.g;
   for(const [k,f] of Object.entries(x.r))if(/^[^|]+\|[^|]+\|[0-9a-z]+$/.test(k)&&typeof f==="string"&&/^[A-E]{0,5}$/.test(f))e.r[k]=f;
-  for(const [k,o] of Object.entries(x.d))if(/^(reglages|faits|drapeaux)\/[\w-]+$/.test(k)&&objet(o)&&Number.isFinite(o.t)&&(o.v===null||objet(o.v)))e.d[k]={v:o.v,t:o.t};
+  for(const [k,o] of Object.entries(x.d))if(objet(o)&&nombre(o.t)&&forme(k,o.v))e.d[k]={v:o.v,t:o.t};
   return e;
 }
 const memes=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -28,20 +40,22 @@ function choisit(k,a,b){
       const vus=[...new Set([...(a.v.vus||[]),...(b.v.vus||[])])].sort(),ra=a.v.rates||[];
       return {t:a.t,v:{j:a.v.j,vus,rates:[...(b.v.rates||[]).filter(x=>!ra.includes(x)),...ra].filter(x=>!vus.includes(x))}};
     }
-    /* même série du jour préparée deux fois : la première reste */
-    if(k==="reglages/recue"&&a.v.p===b.v.p&&a.v.n===b.v.n&&(b.v.ids||[]).length>=(a.v.ids||[]).length)return b;
+    /* même série du jour préparée deux fois : la première reste, sauf si l'autre l'a complétée (rev) */
+    if(k==="reglages/recue"&&a.v.p===b.v.p&&a.v.n===b.v.n&&(b.v.rev||0)>=(a.v.rev||0))return b;
   }
   return a;
 }
 function fusion(a,b){
-  const e={v:1,r:{...b.r,...a.r},d:{...b.d}};
+  const e={v:1,g:[...new Set([...a.g,...b.g])].sort(),r:{...b.r,...a.r},d:{...b.d}};
   for(const [k,o] of Object.entries(a.d))e.d[k]=e.d[k]?choisit(k,o,e.d[k]):o;
   return e;
 }
+/* lignées sans rien de commun : la sauvegarde a été supprimée puis recréée */
+const etranger=(a,b)=>a.g.length>0&&b.g.length>0&&!a.g.some(x=>b.g.includes(x));
 /* a contient-il quelque chose que b n'a pas ? */
-const manque=(a,b)=>Object.keys(a.r).some(k=>!(k in b.r))||Object.entries(a.d).some(([k,o])=>!b.d[k]||!memes(o.v,b.d[k].v)||o.t!==b.d[k].t);
+const manque=(a,b)=>a.g.some(x=>!b.g.includes(x))||Object.keys(a.r).some(k=>!(k in b.r))||Object.entries(a.d).some(([k,o])=>!b.d[k]||!memes(o.v,b.d[k].v)||o.t!==b.d[k].t);
 
-if(typeof module!=="undefined"){module.exports={vide,lis,fusion,manque};return}
+if(typeof module!=="undefined"){module.exports={vide,lis,fusion,manque,etranger};return}
 
 /* ---------- appareil ---------- */
 const litJ=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}};
@@ -52,7 +66,7 @@ const base=()=>"qcmdes.c."+compte.id+".";
 /* la mémoire absorbe ce qu'un autre onglet a écrit ; elle ne perd jamais une réponse */
 function lit(){
   const s=localStorage.getItem(base()+"etat");
-  if(!etat||s!==brut){let x=vide();try{x=lis(s)}catch(e){}etat=fusion(etat||vide(),x);brut=s}
+  if(!etat||s!==brut){let x=vide();try{x=lis(s)}catch(e){}etat=etat&&!etranger(etat,x)?fusion(etat,x):x;brut=s}
   return etat;
 }
 function garde(e){
@@ -63,7 +77,8 @@ function efface(id){
   Object.keys(localStorage).filter(k=>k.startsWith("qcmdes.c."+id+".")).forEach(k=>localStorage.removeItem(k));
   localStorage.removeItem(CLE);sessionStorage.removeItem("qcmdes.jeton");
 }
-addEventListener("storage",e=>{if(e.key===CLE||e.key===null)location.reload()});
+addEventListener("storage",e=>{if(e.key===CLE||e.key===null)location.reload();else if(compte&&e.newValue&&e.key===base()+"etat")C.surChange?.()});
+const range=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){C.plein=true}};
 
 /* ---------- jeton Google : une heure environ, gardé le temps de l'onglet ---------- */
 const jeton=()=>{const j=litJ(sessionStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j.a:null};
@@ -89,17 +104,18 @@ async function api(url,opt={},a=jeton()){
   if(!r.ok)throw err(r.status===404?"absent":"drive","Drive "+r.status);
   return r;
 }
-const qui=async a=>{const u=(await (await api(API+"about?fields="+encodeURIComponent("user(displayName,emailAddress,permissionId)"),{},a)).json()).user;
-  if(!/^[\w-]+$/.test(u?.permissionId||""))throw err("google");return {id:u.permissionId,mail:u.emailAddress||u.displayName||""}};
+const qui=async a=>{const u=(await (await api(API+"about?fields="+encodeURIComponent("user(emailAddress,permissionId)"),{},a)).json()).user;
+  if(!/^[\w-]+$/.test(u?.permissionId||""))throw err("google");return {id:u.permissionId,mail:u.emailAddress||""}};
 const poseJeton=j=>sessionStorage.setItem("qcmdes.jeton",JSON.stringify(j));
 
 /* ---------- synchronisation : lire, fusionner, n'écrire que s'il manque quelque chose ---------- */
-const fichiers=async()=>(await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${NOM}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime)"}))).json()).files||[];
+const fichiers=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${NOM}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime)"}))).json()).files||[])
+  .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));   /* même ordre sur tous les appareils */
 const pose=s=>{C.etat=s;if(s==="ok")C.quand=new Date();C.surEtat?.(s)};
 async function passe(){
   if(!compte)return;
   if(!jeton()){pose("pause");return}
-  pose("cours");
+  pose("cours");envoye=false;
   try{
     const l=await fichiers(),kF=base()+"fichier",connu=localStorage.getItem(kF);
     if(!l.length&&connu){
@@ -109,26 +125,32 @@ async function passe(){
     }
     let loin=vide(),premier=null;
     for(const f of l){const x=lis(await (await api(API+"files/"+f.id+"?alt=media")).text());premier??=x;loin=fusion(loin,x)}
-    const avant=lit(),e=fusion(avant,loin),neuf=manque(e,avant);
+    if(etranger(lit(),loin)){
+      /* supprimée puis recréée depuis un autre appareil : l'ancienne copie d'ici s'efface */
+      Object.keys(localStorage).filter(k=>k.startsWith(base())).forEach(k=>localStorage.removeItem(k));
+      etat=null;garde(loin);range(kF,l[0].id);sale=false;pose("ok");location.reload();return;
+    }
+    const avant=lit(),e=fusion(avant,loin);if(!e.g.length)e.g=[Math.random().toString(36).slice(2)];
+    const neuf=manque(e,avant);
     if(neuf)garde(e);
     if(!l.length){
       const lim="qcmdes"+Math.random().toString(36).slice(2);
       const corps=`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:NOM,parents:["appDataFolder"]})}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(e)}\r\n--${lim}--`;
       const f=await (await api(ENVOI+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+lim},body:corps})).json();
-      localStorage.setItem(kF,f.id);
+      range(kF,f.id);envoye=true;
     }else{
-      localStorage.setItem(kF,l[0].id);
-      if(manque(e,premier))await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});
+      range(kF,l[0].id);envoye=manque(e,premier);
+      if(envoye)await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});
       for(const f of l.slice(1))await api(API+"files/"+f.id,{method:"DELETE"});   /* deux premières connexions simultanées */
     }
     sale=manque(lit(),e);if(sale)plusTard();
     pose("ok");if(neuf)C.surChange?.();
   }catch(x){pose(x.code==="jeton"?"pause":x.code==="reseau"?"reseau":x.code==="illisible"?"illisible":"erreur");if(!x.code)console.error(x)}
 }
-let file=Promise.resolve(),attente=0,sale=false;
+let file=Promise.resolve(),attente=0,sale=false,envoye=false;
 const synchro=()=>{clearTimeout(attente);attente=0;return file=file.then(passe)};
 function plusTard(){if(!attente)attente=setTimeout(synchro,15000)}
-function ecrit(change){const e=lit(),n={v:1,r:{...e.r},d:{...e.d}};change(n);garde(n);sale=true;plusTard()}
+function ecrit(change){const e=lit(),n={v:1,g:e.g,r:{...e.r},d:{...e.d}};change(n);garde(n);sale=true;plusTard()}
 
 /* ---------- ce que la page utilise ---------- */
 const rep=(k,f)=>{const [m,id,t]=k.split("|");return {k,m,id,t:parseInt(t,36),faux:f.split("")}};
@@ -147,9 +169,10 @@ const C=window.Compte={
   /* à appeler depuis un clic : Google ouvre une fenêtre */
   async connecte(){
     const j=await demande({prompt:"select_account"}),u=await qui(j.a);
-    poseJeton({...j,id:u.id});compte=u;etat=brut=null;localStorage.setItem(CLE,JSON.stringify(u));
+    const avait=localStorage.getItem("qcmdes.c."+u.id+".etat");
+    localStorage.setItem(CLE,JSON.stringify(u));poseJeton({...j,id:u.id});compte=u;etat=brut=null;
     await synchro();
-    if(C.etat!=="ok"){const c=C.etat;compte=null;localStorage.removeItem(CLE);sessionStorage.removeItem("qcmdes.jeton");throw err(c)}
+    if(C.etat!=="ok"){const c=C.etat;compte=null;if(avait===null)efface(u.id);else{localStorage.removeItem(CLE);sessionStorage.removeItem("qcmdes.jeton")}throw err(c)}
     location.reload();
   },
   async reprend(){
@@ -157,7 +180,12 @@ const C=window.Compte={
     await synchro();
   },
   /* pas de révocation ici : retirer l'accès effacerait la sauvegarde du Drive */
-  async deconnecte(force){await synchro();if(C.enAttente&&!force)throw err("attente");efface(compte.id);location.reload()},
+  async deconnecte(force){
+    await synchro();
+    /* un autre appareil a pu écrire au même instant et recouvrir nos réponses : relire avant d'effacer la copie d'ici.
+       ponytail: fenêtre réduite, pas nulle ; un fichier par appareil si cela arrive un jour */
+    for(let i=0;i<3&&!C.enAttente;i++){await new Promise(ok=>setTimeout(ok,2500));await synchro();if(!envoye)break}
+    if(C.enAttente&&!force)throw err("attente");efface(compte.id);location.reload()},
   async supprime(){
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
     const p=file.then(async()=>{for(const f of await fichiers())await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);

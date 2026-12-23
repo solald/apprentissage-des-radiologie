@@ -1,6 +1,6 @@
 /* node outils/test-compte.cjs */
-const assert=require("assert"),{vide,lis,fusion,manque}=require("../compte.js");
-const E=(r={},d={})=>({v:1,r,d});
+const assert=require("assert"),{vide,lis,fusion,manque,etranger}=require("../compte.js");
+const E=(r={},d={})=>({v:1,g:[],r,d});
 // deux appareils hors ligne : aucune réponse perdue, ordre indifférent, stable
 const a=E({"M|1|a":"","M|2|b":"AC"},{"reglages/plan":{v:{n:10},t:5}}),b=E({"M|1|c":"B"},{"reglages/plan":{v:{n:20},t:9},"drapeaux/x":{v:null,t:3}});
 assert.deepEqual(fusion(a,b),fusion(b,a).r&&fusion(a,b));
@@ -17,8 +17,16 @@ assert(fusion(E({},{"drapeaux/x":{v:{m:1},t:3}}),E({},{"drapeaux/x":{v:null,t:2}
 // série du jour : la première préparée reste
 {const x=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["a","b"]},t:1}}),y=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["c","d"]},t:2}});
  for(const f of [fusion(x,y),fusion(y,x)])assert.deepEqual(f.d["reglages/recue"].v.ids,["a","b"])}
+// série complétée après le retrait d'une question : elle remplace la première, dans les deux sens
+{const x=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["a","b"]},t:1}}),y=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["a","c"],rev:1},t:2}});
+ for(const f of [fusion(x,y),fusion(y,x)])assert.deepEqual(f.d["reglages/recue"].v.ids,["a","c"])}
+// lignées : premières connexions simultanées réunies, sauvegarde recréée reconnue
+{const g=(...l)=>({...vide(),g:l});assert(etranger(g("a"),g("b")));assert(!etranger(g("a"),g()));assert(!etranger(fusion(g("a"),g("b")),g("b")));assert(manque(g("a"),g("b")))}
+// formes : un réglage mal formé est écarté
+for(const [k,v] of [["reglages/recue",{p:"j",n:1}],["reglages/retenus",{j:1,vus:5}],["reglages/plan",{rythme:"jour",n:"<b>"}],["faits/a",{k:"x",actif:true}],["faits/a",{k:"x",actif:true,date:["<b>"]}],["base/g-x",{t:"z",k:"x",on:true}],["drapeaux/x",{}],["reglages/autre",{}]])
+  assert.deepEqual(lis(JSON.stringify({v:1,r:{},d:{[k]:{v,t:1}}})),vide(),k);
 // lecture : vide accepté, format inconnu refusé, entrées douteuses écartées
 assert.deepEqual(lis(""),vide());
 for(const t of ["{","[]","null",'{"v":2,"r":{},"d":{}}','{"v":1}'])assert.throws(()=>lis(t),e=>e.code==="illisible");
-assert.deepEqual(lis('{"v":1,"r":{"M|1|a":"AB","x":"A","M|1|b":"<b>"},"d":{"autre/x":{"v":{},"t":1},"faits/x":{"v":{"k":1},"t":1},"faits/y":{"v":3,"t":1}}}'),E({"M|1|a":"AB"},{"faits/x":{v:{k:1},t:1}}));
+assert.deepEqual(lis('{"v":1,"r":{"M|1|a":"AB","x":"A","M|1|b":"<b>"},"d":{"autre/x":{"v":{},"t":1},"faits/x":{"v":{"k":"c","actif":true,"date":"2026-12-24"},"t":1},"faits/y":{"v":3,"t":1}}}'),E({"M|1|a":"AB"},{"faits/x":{v:{k:"c",actif:true,date:"2026-12-24"},t:1}}));
 console.log("compte : ok");

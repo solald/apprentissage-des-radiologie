@@ -455,12 +455,6 @@ select{-webkit-appearance:none;appearance:none}
 #accueil #stats:not([hidden])~#semaine:not(.fait),#accueil #stats:not([hidden])~#ctaBox{min-height:96px}
 #accueil #choisir{min-height:58px;font-size:18px;margin-bottom:4px}
 }
-#activite{border:2px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:0 4px 0 var(--line);padding:12px 14px;margin:8px 0 22px}
-#activite h3{font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px}#activite h3 small{font:600 13px var(--fb);color:var(--mute);letter-spacing:0}
-#activite .cols{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-#activite .cols div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute);font-weight:600}#activite .cols b{height:18px;color:var(--ink);font-size:13px}
-#activite .cols span{display:flex;align-items:flex-end;width:100%;height:64px}#activite .cols s{display:block;width:100%;border-radius:6px;background:var(--acc)}
-#activite .obj{position:absolute;left:0;right:0;top:calc(18px + 64px*(1 - var(--obj)));border-top:2px dashed var(--mute);opacity:.5}
 #evH2{background:none;border:0;padding:0;min-height:44px;font:inherit;letter-spacing:inherit;color:inherit;text-align:left}#evH2:disabled{cursor:default}
 .evTete{margin:0 0 10px}.evTete h3{flex:1}#progression .evTete #evTyp{width:auto;flex:0 1 auto;max-width:60%;min-height:44px;margin:0}
 .evTete{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.evTete h3{font-size:21px;line-height:1.2}#evRetour{flex:none;white-space:nowrap}
@@ -591,7 +585,7 @@ async function litDb(){
   const lis=async n=>(await db.collection(n).get()).docs,rg=Object.fromEntries((await lis("reglages")).map(d=>[d.id,d.data()]));
   FDB={};(await lis("faits")).forEach(d=>{const x=d.data();FDB[x.k]=x});
   F={};(await lis("drapeaux")).forEach(d=>{const x=d.data();F[x.m+"|"+x.id]=1});
-  REC=rg.recue||null;BASE={g:[],m:[],hors:[],...rg.base};PLAN={rythme:"jour",n:10,...rg.plan};
+  REC=rg.recue||null;BASE={g:[],m:[],hors:[]};(await lis("base")).forEach(d=>{const x=d.data();if(x.on)BASE[x.t].push(x.k)});PLAN={rythme:"jour",n:10,...rg.plan};
   await rtSync();
 }
 Compte.surChange=async()=>{if(!CO)return;await litDb();if(S.vue==="accueil")accueil();if(S.vue==="profil")rendProfil();if(S.vue==="progression"){stats();courbes()}};
@@ -615,7 +609,7 @@ function serieRecue(){
   const rep=repPeriode(),deja=la||(REC&&REC.p===p?REC.ids.filter(k=>IDX[k]&&rep[k]):[]);
   const debut=deja.slice(0,n),ids=[...debut,...compose(n-debut.length,new Set([...debut,...Object.keys(rep)]))];
   if(!ids.length||la&&ids.length<=la.length)return la||[];
-  REC={p,n,ids};
+  REC={p,n,ids,rev:la?(REC.rev||0)+1:0};   /* rev : série complétée, elle remplace la première */
   if(db)db.doc("reglages/recue").set(REC).catch(()=>{});
   return ids;
 }
@@ -776,15 +770,8 @@ function evol(){
     `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`+
     s.map((p,i)=>{const d=i===n-1;return `<circle cx="${X(i)}" cy="${Y(p.v)}" r="${d?6:4.5}" fill="${d?c:"var(--card)"}" stroke="${d?"var(--card)":c}" stroke-width="${d?3:2.5}"/><text class="val" x="${X(i)}" y="${Y(p.v)-11}" text-anchor="middle">${fr(p.v)}</text>`}).join("")+`</svg>`;
 }
-/* page évolution : activité des 7 jours, puis une barre par matière ; toucher une matière montre ses cours */
+/* page évolution : une barre par matière ; toucher une matière montre ses cours */
 let evM="",evC="";
-function activite(){
-  const D=parJour(),J7=septJours(),nb=J7.map(j=>Object.entries(D[j]||{}).reduce((a,[k,p])=>a+(k.includes("§")?0:p[0]),0));
-  const quot=PLAN.rythme!=="semaine",auj=nb[6],d=periode(),sem=Object.values(hist).filter(x=>tps(x)>=d).length;
-  const max=Math.max(...nb,1),j1="DLMMJVS";
-  $("activite").innerHTML=`<h3>${quot?`Aujourd'hui : ${auj} QCM`:`Cette semaine : ${sem} QCM`}${quot?"":`<small>objectif ${PLAN.n}</small>`}</h3><div class="cols">`+
-    nb.map((v,i)=>{const t=new Date(J7[i]+"T12:00:00");return `<div aria-label="${jm(J7[i])} : ${v} QCM"><b>${v||""}</b><span><s style="height:${100*v/max}%"></s></span><small>${j1[t.getDay()]}</small></div>`}).join("")+`</div>`;
-}
 /* un cours : les propositions ratées, toutes réponses confondues ; celles ratées à la dernière réponse d'abord */
 function erreurs(){
   const G={};Object.values(hist).filter(x=>x.faux&&tps(x)&&IDX[x.m+"|"+x.id]&&x.m+"|"+IDX[x.m+"|"+x.id].c===evC).sort((a,b)=>tps(a)-tps(b)).forEach(x=>{const g=G[x.m+"|"+x.id]??={l:new Set()};x.faux.forEach(f=>g.l.add(f));g.der=x});
@@ -830,7 +817,11 @@ $("versSuivi").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault()
 /* ---------- cours faits, plan, entraînement adaptatif ---------- */
 let FDB={},PLAN={rythme:"jour",n:10},BASE={g:[],m:[],hors:[]};   /* groupes et matières ajoutés en entier, cours retirés */
 const groupe=x=>rub(x),couvert=x=>BASE.g.includes(groupe(x))||BASE.m.includes(x.m);
-async function poseBase(b){BASE=b;if(db)try{await db.doc("reglages/base").set(b)}catch(e){}}
+/* une entrée par groupe, matière ou cours : deux appareils peuvent modifier la base sans s'écraser */
+async function poseBase(b){
+  const av=BASE;BASE=b;if(!db)return;
+  for(const t of ["g","m","hors"])for(const k of new Set([...av[t],...b[t]])){const on=b[t].includes(k);if(on!==av[t].includes(k))try{await db.doc("base/"+t+"-"+idDoc(k)).set({t,k,on})}catch(e){}}
+}
 /* entier : ajoute ou retire un groupe (« g ») ou une matière (« m ») */
 function entier(t,v,on){const dans=x=>x&&(t==="g"?groupe(x):x.m)===v;
   return poseBase({...BASE,[t]:on?[...new Set([...BASE[t],v])]:BASE[t].filter(y=>y!==v),hors:BASE.hors.filter(k=>!dans(cours()[k]))})}
@@ -875,7 +866,7 @@ function entraine(){
   if(r.length)demarre(r,"entrainement","libre");else montre("profil");
 }
 const jj=j=>j.slice(8,10)+"/"+j.slice(5,7);
-const ligneF=(k,date)=>{const x=cours()[k];return `<div class="fl"><label><input type="checkbox" data-f="${esc(k)}"${date!=null?" checked":""} aria-label="Dans ma base : ${esc(court(x.c))}"></label><button data-q="${esc(k)}"><b>${esc(court(x.c))}</b><small>${esc(court(x.m))}${date?" · fait le "+jj(date):""}</small></button></div>`};
+const ligneF=(k,date)=>{const x=cours()[k];return `<div class="fl"><label><input type="checkbox" data-f="${esc(k)}"${date!=null?" checked":""} aria-label="Dans ma base : ${esc(court(x.c))}"></label><button data-q="${esc(k)}"><b>${esc(court(x.c))}</b><small>${esc(court(x.m))}${date?" · fait le "+esc(jj(date)):""}</small></button></div>`};
 function rendProfil(){
   const f=faits(),l=Object.entries(f).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0]));
   $("faitsTitre").textContent=`${l.length} cours dans ma base`;$("faitsListe").innerHTML=l.map(([k,d])=>ligneF(k,d)).join("");
@@ -931,7 +922,7 @@ function rendCompte(){
 Compte.surEtat=rendCompte;
 const reprend=async()=>{try{await Compte.reprend()}catch(e){$("cEtat").textContent=$("syncTxt").textContent=dit(e)}};
 $("syncBtn").onclick=$("cSync").onclick=reprend;
-$("cSort").onclick=async()=>{try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))Compte.deconnecte(true)}};
+$("cSort").onclick=async()=>{$("cSort").disabled=true;$("cSort").textContent="Vérification de la sauvegarde…";try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))await Compte.deconnecte(true).catch(()=>{})}$("cSort").disabled=false;$("cSort").textContent="Se déconnecter"};
 $("cSuppr").onclick=async()=>{if(!confirm("Supprimer définitivement toute ta progression, sur ton Drive et sur cet appareil ?"))return;try{await Compte.supprime()}catch(e){$("cEtat").textContent="Rien n'a été supprimé. "+dit(e)}};
 const bulle=on=>{$("infoBulle").hidden=!on;$("infoBtn").setAttribute("aria-expanded",on)};
 document.addEventListener("click",e=>{if(e.target.closest("#infoBtn"))bulle($("infoBulle").hidden);else if(!e.target.closest("#infoBulle"))bulle(false)});
