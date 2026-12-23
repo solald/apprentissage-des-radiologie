@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QCM DES radiologie</title>
+<title>Révisions DES radiologie</title>
 <meta name="description" content="QCM de radiologie, niveau DES, rangés par matière et par cours, avec la justification de chaque proposition.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11141b" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-title" content="QCM DES">
+<meta name="apple-mobile-web-app-title" content="Révisions DES">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +79,7 @@ body:has(#connexion:not([hidden])) header.top .wrap,#connexion{max-width:1080px}
 #cEntre{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}#cEntre svg{width:22px;height:22px}
 #profil #groupes{display:grid;grid-template-columns:1fr 1fr}#profil #groupes button{font-size:14px;overflow-wrap:anywhere}#compteBloc{margin-top:18px}#compteBloc .btn{width:100%;margin-bottom:12px}#compteBloc p{margin:0 0 6px;overflow-wrap:anywhere}#compteBloc .lnk{margin-right:18px;display:inline-block}#cMail{font-weight:700}
 </style>
-<header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png" alt=""><span>QCM DES<small id="brandSub">Radiologie</small></span></button><button id="home" hidden>Accueil</button><div id="aff" title="Affichage jour, nuit ou automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><select aria-label="Affichage"><option value="auto">Automatique</option><option value="jour">Jour</option><option value="nuit">Nuit</option></select></div><button id="profilBtn" type="button" aria-label="Réglages et plan de révision" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
+<header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png" alt=""><span>Révisions DES<small id="brandSub">Radiologie</small></span></button><button id="home" hidden>Accueil</button><div id="aff" title="Affichage jour, nuit ou automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><select aria-label="Affichage"><option value="auto">Automatique</option><option value="jour">Jour</option><option value="nuit">Nuit</option></select></div><button id="profilBtn" type="button" aria-label="Réglages et plan de révision" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
 <script>
 {
 /* affichage : choix gardé sur l'appareil ; automatique suit l'appareil */
@@ -1118,7 +1118,7 @@ $("drap").onclick=()=>{const k=S.serie[S.i],q=Q(k);if(F[k])delete F[k];else F[k]
 function texteSignal(){const q=Q(S.serie[S.i]);return `Question ${q.id} — ${court(q.m)} — ${q.c}\n${q.q}\n\nProblème : ${$("sigTxt").value}`}
 $("sigBtn").onclick=()=>{$("signal").hidden=!$("signal").hidden;
   $("sigAdr").textContent=`Adresse : ${MAIL}`;majMail()};
-function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("QCM DES — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
+function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("Révisions DES — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
 $("sigTxt").addEventListener("input",majMail);
 $("sigCopy").onclick=async()=>{try{await navigator.clipboard.writeText(texteSignal());$("sigCopy").textContent="Copié"}catch(e){$("sigCopy").textContent="Copie impossible"}};
 
