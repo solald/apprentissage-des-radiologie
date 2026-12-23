@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QCM DES radiologie</title>
+<meta name="claude:search" content="Banque de QCM de radiologie de niveau DES, rangée par matière et par cours. On choisit des matières ou des cours, on tire des questions au hasard en mode entraînement ou examen, on coche ses réponses et on voit pour chaque proposition si elle est vraie ou fausse avec sa justification. Suivi des erreurs à revoir et des questions douteuses dans le navigateur. Aussi appelé quiz, QRM ou auto-évaluation.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11141b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="QCM DES">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11141b);--ink:light-dark(#171a23,#eef0f5);--mute:light-dark(#6b7280,#9ba3b4);--line:light-dark(#e6e8ee,#272c37);--card:light-dark(#ffffff,#181c25);--soft:light-dark(#f3f5f9,#1b2029);--acc:light-dark(#3b5bfd,#7b93ff);--accD:light-dark(#2840c7,#4f66d9);--acc50:light-dark(#eef1ff,#1c2340);--onacc:#ffffff;--ok:light-dark(#15924f,#4ade80);--okD:light-dark(#0f6e3b,#22a35a);--okBg:light-dark(#dcf7e7,#12301f);--ko:light-dark(#d92d3a,#ff7a83);--koD:light-dark(#a51e29,#c2333d);--okT:light-dark(#0f6e3b,#7be3a4);--koT:light-dark(#a51e29,#ffa3a9);--koBg:light-dark(#ffe3e5,#3a1418);--letter:light-dark(#c7ccd6,#3a414f);--r:16px;--ft:"Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,sans-serif;--fm:"Plus Jakarta Sans",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--bg);overscroll-behavior-y:none}
+body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;padding-top:env(safe-area-inset-top,0)}
+h1,h2,h3{font-family:var(--ft);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{min-height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--acc);color:var(--onacc);font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--accD);margin-bottom:4px;transition:transform .05s,box-shadow .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accD)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+#brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 8px 6px 0;min-height:48px;border-radius:12px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--ink)}
+#brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 2px 0 var(--accD)}
+#brand span small{display:block;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:0;line-height:1.1}
+#brand span{line-height:1.05;text-align:left}
+#profilBtn{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}#profilBtn[hidden]{display:none}#profilBtn svg{width:21px;height:21px}
+header.top .wrap{position:relative}#avenir{position:absolute;right:16px;top:calc(100% + 6px);margin:0;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px}#avenir:empty{display:none}
+#home{display:flex;align-items:center;gap:6px;background:var(--soft);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:14px;color:var(--ink)}
+#home::before{content:"";width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
+</style>
+<header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png" alt=""><span>QCM DES<small id="brandSub">Radiologie</small></span></button><button id="home" hidden>Accueil</button><button id="profilBtn" type="button" aria-label="Profil, à venir" title="Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg></button><p id="avenir" role="status"></p></div></header>
+
+<style>
+#accueil{padding-block:24px 56px}
+#accueil h1{font-size:clamp(32px,8vw,44px);margin-bottom:20px}
+#chiffres{margin:-10px 0 20px;color:var(--mute);font-size:15px;font-weight:600}
+.carte{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.carte div{flex:1}.carte b{display:block;font-size:17px;font-weight:800}.carte span{color:var(--mute);font-size:14px;font-weight:600}
+.carte::after{content:"›";font-size:26px;color:var(--mute);font-weight:700}
+.carte.main{background:var(--acc);border-color:var(--accD);color:#fff;box-shadow:0 5px 0 var(--accD);padding:20px}
+.carte.main span,.carte.main::after{color:#fff;opacity:.9}.carte.main b{font-size:22px}
+.carte.fait{background:var(--okBg);border-color:transparent;box-shadow:none;cursor:default}.carte.fait span{color:var(--ink)}.carte.fait{padding:10px 16px;margin-bottom:10px}.carte.fait b{font-size:15px}.carte.fait::after{content:"✓";color:var(--ok);font-size:22px;font-weight:800}
+.cta .btn{width:100%;font-size:20px;min-height:80px}
+.cta{margin:0 0 4px}
+.sec{margin:30px 0 0}.sec h3{font-size:21px;margin:0 0 14px}
+#secMats h3:focus{outline:none}
+#reviser{padding-block:20px 56px}#reviser .sec{margin:0}#reviser .sec>h3{font-size:28px}
+#versChoix{display:block;width:100%;min-height:48px;margin:0 0 18px;padding:0 12px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px}
+.chTete{position:relative;margin:0 0 20px}.chTete .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.chTete svg{position:absolute;left:16px;top:50%;width:24px;height:24px;margin-top:-12px;pointer-events:none}
+.chTete #versChoix{margin:0;min-height:60px;padding:0 14px 0 52px;font-size:19px;font-weight:600;border-radius:16px;box-shadow:0 3px 0 var(--line)}
+#versChoix::placeholder{color:var(--ink);opacity:1;font-weight:800;letter-spacing:-.01em}#versChoix:focus::placeholder{color:var(--mute);font-weight:600}
+#trouves{margin:-8px 0 20px}#trouves p{color:var(--mute);font-weight:600;margin:0}
+#maListe{margin:0 0 24px}#maListe h4{font-size:16px;font-weight:800;margin:0}
+.trv{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 4px;border-bottom:2px solid var(--line);font-size:16px;cursor:pointer}
+.trv div{flex:1;min-width:0}.trv b{display:block;font-weight:700;line-height:1.3}.trv small{color:var(--mute);font-weight:600;font-size:13px}
+.trv input{width:26px;height:26px;flex:none;margin:0 4px;accent-color:var(--acc)}
+#secMats:has(#lDock:not([hidden])){padding-bottom:230px}
+.lTete{display:flex;align-items:center;gap:8px;min-height:36px}.lTete b{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.2}.lTete button{border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;min-height:44px;flex:none}#lFerme{color:var(--mute);font-size:28px;line-height:1;width:44px}#lDetail[hidden]{display:none}
+.mat1{position:relative}.mat1[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}.mat1[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:#fff;color:#17181c;font-size:15px;font-weight:800;display:grid;place-items:center}
+#lDock .dockTog{min-height:40px;font-size:14px;color:var(--mute)}#ctaBox[hidden]{display:none}#lDock[hidden]{display:none}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gt{font-size:15px;font-weight:800;color:var(--mute);margin:18px 0 10px}.gt:first-child{margin-top:0}
+.mat1{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:112px;border:0;border-radius:var(--r);padding:14px;text-align:left;color:#fff;background:var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.grille{grid-auto-rows:1fr}
+.mat1{align-items:center;text-align:center;gap:8px;min-height:138px;padding:18px 10px 14px}.mat1 svg{width:46px;height:46px;flex:none}.mat1 span{display:grid;place-items:center;text-wrap:balance}
+.mat1:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.mat1 span{font-weight:800;font-size:15.5px;line-height:1.2;flex:1}
+.mat1 small{font-weight:700;font-size:13px;opacity:.9}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px 10px;align-items:center;margin:0 0 12px;font-size:14px;font-weight:600}
+.bar i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:block}
+.bar i s{display:block;height:100%;background:var(--ok);border-radius:5px}
+.bar small{grid-column:1/-1;font-size:13px;color:var(--mute)}
+#stats .carte{padding:12px 16px;margin-bottom:12px}#stats .carte b{font-size:16px;line-height:1.3}
+#statsBody p{font-size:14px;font-weight:600;margin:0}#statsBody p.nt{font-size:13px;font-weight:400;color:var(--mute);margin-top:10px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+#evol{margin-top:26px}
+#stats{margin:28px 0 0}#stats h3{font-size:22px}
+#versSuivi{margin:0 0 18px}#versSuivi .evCh select{min-height:40px}#versSuivi #evol svg{height:170px;margin:8px 0 2px}#stats+.cta{margin-top:24px}#versSuivi h3{font-size:22px;margin:0}#versSuivi{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 12px}#versSuivi>#evol{flex-basis:100%}#suiviCarte{color:var(--mute);font-weight:600;font-size:14px;margin:0}#versSuivi #evol{margin-top:0}#ctaBox+#versSuivi{margin:26px 0 0}#semaine+#versSuivi,#reprise+#versSuivi{margin-top:18px}
+#suivi{padding-block:20px 56px}#suivi h2{font-size:28px;margin:0 0 6px}#suiviInfo{color:var(--mute);font-weight:600;margin:0}
+.evCh{display:grid;grid-template-columns:1fr 1fr;gap:10px}.evCh select{text-overflow:ellipsis}
+#evol svg{display:block;width:100%;height:220px;margin:14px 0 6px}
+#evol text{fill:var(--mute);font:600 12px var(--fb)}#evol text.val{fill:var(--ink);font-weight:800;font-size:13px}
+#evNote{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main id="accueil" class="wrap">
+  <h1>Révise tes cours du DES</h1>
+  <p id="chiffres">Chargement de la banque…</p>
+  <section class="sec" id="versSuivi" hidden><h3>Mon évolution</h3><p id="suiviCarte"></p><div id="evol" hidden><div id="evCourbe"></div><div class="evCh"><select id="evMat" aria-label="Matière affichée sur la courbe"></select><select id="evTyp" aria-label="Type d'erreurs affiché sur la courbe"></select></div></div></section>
+  <button class="carte main" id="semaine" hidden><div><b id="semTitre">QCM de la semaine</b><span id="semInfo"></span></div></button>
+  <button class="carte" id="reprise" hidden><div><b>Reprendre la série</b><span id="repInfo"></span></div></button>
+    
+  <section class="sec" id="stats" hidden><h3>À retravailler</h3><button class="carte" id="arevoir" hidden><div><b>À revoir aujourd'hui</b><span id="arvInfo"></span></div></button><div id="statsBody"></div></section>
+   <div class="cta" id="ctaBox" hidden><button class="btn" id="go">M'entraîner</button></div>
+  <section class="sec" id="secMats"><div class="chTete"><h3 tabindex="-1" class="vh">Choisir des chapitres</h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="versChoix" type="search" placeholder="Choisir des chapitres" aria-label="Chercher un cours dans toutes les matières" autocomplete="off"></div><div id="trouves" role="group" aria-label="Cours trouvés" hidden></div><div id="maListe" hidden><div class="mhead"><h4 id="lTitre"></h4><button id="lVide">Vider</button></div><div id="lCours"></div></div><div id="mats"></div>
+  <div class="dock" id="lDock" hidden><div class="wrap">
+    <div class="lTete"><b id="lQuoi" aria-live="polite"></b><button id="lFerme" aria-label="Tout retirer">×</button></div>
+    <div class="seg nbSeg" role="group" aria-label="Nombre de questions"><button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button><button data-n="50">50</button></div>
+    <button class="dockTog" aria-expanded="false"><span></span></button>
+    <div class="row"><div class="seg modeSeg"><button data-mode="entrainement">Entraînement</button><button data-mode="examen">Examen</button></div><div class="seg nivSeg"><button data-niv="1">Base</button><button data-niv="2">+ Appli</button><button data-niv="3">Tout</button></div></div>
+    <button class="btn lancer" id="lLancer">M'entraîner</button>
+  </div></div></section>
+  
+  
+</main>
+
+<style>
+#choix{padding-block:20px calc(350px + env(safe-area-inset-bottom,0px))}
+#choix h2{font-size:28px;margin:0 0 4px}
+#choix>p{color:var(--mute);margin:0 0 12px;font-weight:500}
+.tuile{font-weight:800;font-size:13px;color:var(--mute);margin:22px 0 4px;letter-spacing:.01em}
+details.mat{border:2px solid var(--line);border-radius:var(--r);margin:0 0 10px;padding:0 12px;background:var(--card)}
+details.mat summary{display:flex;align-items:center;gap:8px;min-height:58px;list-style:none;cursor:pointer}
+details.mat summary::-webkit-details-marker{display:none}
+details.mat summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 4px;flex:none}
+details.mat[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.dot{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.hit{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-left:-8px}
+.hit input,.chk input{width:22px;height:22px;flex:none;accent-color:var(--acc);margin:0}
+details.mat summary span{flex:1;font-weight:700}
+details.mat summary small,.chk small{color:var(--mute);font-weight:600}
+.chk{display:flex;align-items:center;gap:12px;min-height:46px;padding:2px 0;cursor:pointer;font-weight:500}
+.cours{padding:0 0 10px 30px;border-top:2px solid var(--line);padding-top:6px}.cours .chk{font-size:15px}.chk small{margin-left:auto}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock .wrap{display:grid;gap:10px}
+.seg{display:flex;gap:6px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .seg{flex:1 1 220px}
+.dock .btn{width:100%}
+.dockTog{display:none}
+@media (max-width:640px){
+.dockTog{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:700;font-size:15px;text-align:left}
+.dockTog span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dockTog::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(-135deg);margin:5px 2px 0 0;flex:none}
+.dockTog[aria-expanded=true]::after{transform:rotate(45deg);margin:-5px 2px 0 0}
+.dock:has(.dockTog[aria-expanded=false]) :is(.row,.typSel){display:none}
+#choix,#matiere{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!important}
+main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area-inset-bottom,0px))!important}
+}
+</style>
+<main id="reviser" class="wrap" hidden></main>
+<main id="choix" class="wrap" hidden>
+  <h2>Choisir les cours</h2>
+  <p>Coche une matière entière ou seulement certains cours.</p>
+  <input id="chCours" type="search" placeholder="Chercher un cours ou une matière" aria-label="Chercher un cours ou une matière" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="tout"> Toute la banque</label>
+  <div id="arbre"></div>
+  <p id="chVide" role="status" hidden>Aucun cours ne correspond.</p>
+  <div class="dock"><div class="wrap">
+    <button class="dockTog" aria-expanded="false"><span></span></button>
+    <div class="row"><div class="seg nbSeg"><button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button><button data-n="50">50</button></div><div class="seg modeSeg"><button data-mode="entrainement">Entraînement</button><button data-mode="examen">Examen</button></div><div class="seg nivSeg"><button data-niv="1">Base</button><button data-niv="2">+ Appli</button><button data-niv="3">Tout</button></div></div>
+    <button class="btn lancer" id="lancer" disabled>Commencer</button>
+  </div></div>
+</main>
+
+<style>
+#quiz{padding-block:16px calc(150px + env(safe-area-inset-bottom,0px))}
+.prog{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:0 0 14px}
+.prog s{display:block;height:100%;background:var(--ok);border-radius:7px;transition:width .3s}
+.meta{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.meta span:last-child{color:var(--c,var(--mute))}
+#qTexte{font-weight:800;font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:0 0 16px}
+.prop{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px 12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:13px 14px;margin:0 0 12px;min-height:58px;box-shadow:0 4px 0 var(--line);font-weight:500}
+.prop:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.prop .l{width:36px;height:36px;border-radius:10px;border:2px solid var(--letter);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--mute)}
+.prop.on{border-color:var(--acc);background:var(--acc50);box-shadow:0 4px 0 var(--acc)}
+.prop.on .l{background:var(--acc);border-color:var(--acc);color:#fff}
+.prop .x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14.5px;padding-top:2px}
+.pill{font-size:12.5px;font-weight:800;border-radius:8px;padding:2px 9px;border:2px solid var(--ink);color:var(--ink)}
+.pill.v{background:var(--ink);color:var(--bg)}
+.jug{font-weight:800;font-size:13.5px}
+.prop.ok{border-color:var(--ok);background:var(--okBg);box-shadow:0 4px 0 var(--ok)}
+.prop.ko{border-color:var(--ko);background:var(--koBg);box-shadow:0 4px 0 var(--ko)}
+.prop.ok .jug{color:var(--okT)}.prop.ko .jug{color:var(--koT)}
+.prop .x .k{flex-basis:100%;color:var(--mute);font-weight:500;line-height:1.45}
+.prop .x .k b{display:block;color:var(--ink);font-weight:700;margin-bottom:2px}
+.outils{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 0}
+.outils button{background:none;border:0;color:var(--mute);min-height:44px;padding:0;font-size:14px;font-weight:700}
+.outils button[aria-pressed=true]{color:var(--acc)}
+#signal{background:var(--soft);border-radius:var(--r);padding:14px;margin:6px 0 0;font-size:14px}
+#signal textarea{width:100%;min-height:80px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;margin:8px 0}
+.qbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:5;transition:background .2s}
+.qbar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.qbar.ok{background:var(--okBg);border-color:transparent}.qbar.ko{background:var(--koBg);border-color:transparent}
+#verdict{font-weight:800;font-size:17px;line-height:1.2}
+#verdict.ok{color:var(--okT)}#verdict.ko{color:var(--koT)}
+.qbar.ok #valider{background:var(--ok);box-shadow:0 4px 0 var(--okD)}
+.qbar.ko #valider{background:var(--ko);box-shadow:0 4px 0 var(--koD)}
+#prec{min-width:52px;padding:0 16px;font-size:20px}
+#valider{min-width:136px}
+</style>
+<main id="quiz" class="wrap" hidden>
+  <div class="prog"><s id="progBar" style="width:0"></s></div>
+  <div class="meta"><span id="qPos"></span><span id="qCours"></span></div>
+  <p id="qTexte"></p>
+  <div id="props"></div>
+  <div class="outils"><button id="drap" aria-pressed="false">Marquer comme douteuse</button><button id="sigBtn">Signaler une erreur</button></div>
+  <div id="signal" hidden>
+    <div>Décris le problème (proposition, chiffre, formulation). Le texte part avec le numéro de la question.</div>
+    <textarea id="sigTxt"></textarea>
+    <div class="row"><a class="btn" id="sigMail" href="#" style="display:inline-grid;place-items:center;text-decoration:none">Envoyer par mail</a><button class="btn ghost" id="sigCopy">Copier</button></div>
+    <div id="sigAdr" style="color:var(--mute);margin-top:8px"></div>
+  </div>
+  <div class="qbar" id="qbar"><div class="wrap"><button class="btn ghost" id="prec" aria-label="Question précédente">‹</button><span id="verdict"></span><button class="btn" id="valider">Valider</button></div></div>
+</main>
+
+<style>
+#fin{padding-block:28px 60px}
+#fin h2{font-size:30px}
+#finScore{font-weight:800;font-size:64px;letter-spacing:-.03em;color:var(--ok);line-height:1;margin:18px 0 6px}
+#finTxt{color:var(--mute);margin:0 0 20px;font-weight:600}
+.rev{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 12px;width:100%;text-align:left;background:none;border:0;border-top:2px solid var(--line);padding:14px 0;min-height:52px;font-weight:600}
+.rev i{width:14px;height:14px;border-radius:5px;background:var(--ok);margin-top:4px}
+.rev i.ko{background:var(--ko)}
+.rev span{font-size:15px}.rev small{grid-column:2;color:var(--ko);font-size:13.5px;font-weight:700}
+.pile{display:grid;gap:12px;margin-top:22px}
+</style>
+<main id="fin" class="wrap" hidden>
+  <h2>Bilan de la série</h2>
+  <div id="finScore"></div>
+  <p id="finTxt"></p>
+  <div id="finListe"></div>
+  <div class="pile"><button class="btn" id="refaire">Refaire les questions ratées</button><button class="btn ghost" id="retour">Accueil</button></div>
+</main>
+
+<style>
+#banque{padding-block:0 60px}
+.stick{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:3;display:grid;gap:10px}
+#banque h2{font-size:28px}
+#bqTotal{margin:6px 0 0;color:var(--mute);font-size:15px;font-weight:600}
+#chCours{margin:0 0 6px}
+#cherche,#bqMat,#chCours,#evMat,#evTyp,.typSel{width:100%;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-weight:500}
+.bq{border-top:2px solid var(--line);padding:14px 0}
+.bq h4{margin:0 0 8px;font-size:16px;line-height:1.4;font-weight:700}
+.bq h4 small{color:var(--mute);font-weight:700}
+.bq ol{margin:0;padding-left:22px;list-style:upper-alpha}
+.bq li{margin:0 0 6px}.bq li.v{font-weight:800;color:var(--okT)}
+.bq li em{display:block;font-style:normal;color:var(--mute);font-size:14px;font-weight:500}
+.chap{margin:28px 0 6px;display:flex;gap:10px;align-items:center}.chap .dot{width:14px;height:14px}
+.chap div small{display:block;color:var(--mute);font-size:13px;font-weight:700}.chap b{font-size:19px;font-weight:800}
+</style>
+<style>
+select{-webkit-appearance:none;appearance:none}
+#bqMat,#evMat,#evTyp,.typSel{padding-right:36px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%237d8596' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+</style>
+<style>
+#matiere{padding-bottom:calc(350px + env(safe-area-inset-bottom,0px))}
+.mhero{background:var(--c);color:#fff;padding:22px 0 26px}
+.mhero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.mhero .ic{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.mhero .ic svg{width:36px;height:36px}
+.mhero h2{font-size:clamp(26px,6vw,36px)}
+.mhero p{margin:6px 0 0;font-weight:700;opacity:.92}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+.mhead h3{font-size:18px}
+.mhead button{background:none;border:0;color:var(--acc);font-weight:700;min-height:44px}
+.crow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;padding:8px 12px;margin:0 0 8px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.crow input{position:absolute;opacity:0;pointer-events:none}
+.crow b{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--mute);font-weight:800;font-size:14px}
+.crow span{font-weight:700;line-height:1.25}
+.crow small{color:var(--mute);font-weight:700}
+.crow:has(input:checked){border-color:var(--c);box-shadow:0 3px 0 var(--c)}
+.crow:has(input:checked) b{background:var(--c);color:#fff}
+.crow:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+#mCherche{width:100%;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-weight:500;margin:0 0 12px}
+#mVide{color:var(--mute);font-weight:600}
+#matiere .dock .btn{background:var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000)}
+</style>
+<style>
+/* accueil : tableau de bord sur un seul écran de téléphone */
+#versSuivi .evCh{gap:8px}
+#versSuivi>#evol{border:2px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:0 4px 0 var(--line);padding:8px 12px 12px;margin-bottom:4px}
+#versSuivi #evol .evCh select{background-color:var(--soft)}
+#versSuivi .evCh select{min-height:40px;height:40px;padding:0 30px 0 10px;border:0;border-radius:10px;background-color:var(--soft);color:var(--mute);background-position:right 10px center}
+@media (max-width:640px),(max-height:900px){
+#accueil{padding-block:20px calc(16px + env(safe-area-inset-bottom,0px))}
+#accueil h1{font-size:32px;margin-bottom:16px}
+#accueil .carte{padding:13px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
+#accueil .carte.main{padding:18px 16px;box-shadow:0 5px 0 var(--accD)}#accueil .carte.main b{font-size:21px}
+#accueil .carte.fait{padding:9px 16px;box-shadow:none}
+#accueil .carte b{line-height:1.25}#accueil .carte span{display:block;font-size:14px;line-height:1.35}
+#accueil #versSuivi{margin:18px 0 0;gap:6px 12px}#accueil .carte::after{line-height:1}#accueil #versSuivi+.carte{margin-top:16px}#accueil .sec h3{font-size:21px}
+#accueil #versSuivi #evol svg{height:160px;margin:4px 0 8px}
+#accueil #stats{margin-top:24px}#accueil #stats h3{margin-bottom:12px}
+#accueil #stats+.cta{margin-top:20px}#accueil .cta .btn{min-height:68px;font-size:19px}
+}
+</style>
+<main id="matiere" hidden>
+  <section class="mhero" id="mHero"><div class="wrap"><div class="ic" id="mIco"></div><div><h2 id="mNom"></h2><p id="mInfo"></p></div></div></section>
+  <div class="wrap">
+    <div class="mhead"><h3>Cours</h3><button id="mTout">Tout cocher</button></div>
+    <input id="mCherche" type="search" placeholder="Chercher un cours" aria-label="Chercher un cours dans la matière" autocomplete="off">
+    <div id="mListe"></div>
+    <p id="mVide" role="status" hidden>Aucun cours ne correspond.</p>
+  </div>
+  <div class="dock"><div class="wrap">
+    <button class="dockTog" aria-expanded="false"><span></span></button>
+    <div class="row"><div class="seg nbSeg"><button data-n="10">10</button><button data-n="20">20</button><button data-n="30">30</button><button data-n="50">50</button></div><div class="seg modeSeg"><button data-mode="entrainement">Entraînement</button><button data-mode="examen">Examen</button></div><div class="seg nivSeg"><button data-niv="1">Base</button><button data-niv="2">+ Appli</button><button data-niv="3">Tout</button></div></div>
+    <button class="btn lancer" id="mLancer">Commencer</button>
+  </div></div>
+</main>
+
+
+
+<main id="banque" class="wrap" hidden>
+  <div class="stick">
+    <div><h2>La banque</h2><p id="bqTotal"></p></div>
+    <select id="bqMat"><option value="">Toutes les matières</option></select>
+    <input id="cherche" type="search" placeholder="Chercher un mot (Bosniak, coil, TAVI…)">
+    <label class="chk"><input type="checkbox" id="montrer"> Afficher les réponses</label>
+  </div>
+  <div id="bqListe"></div>
+  <button class="lnk" id="plus" hidden>Afficher plus</button>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const L="ABCDE",MAIL="solal.drobinsky@gmail.com";
+const vues=["accueil","reviser","choix","matiere","quiz","fin","banque"];
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem("qcmdes."+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("qcmdes."+k,JSON.stringify(v))}catch(e){}}};
+let B=[],IDX={},SEM=null,db=null,hist={};
+let S={vue:"accueil",serie:[],i:0,rep:{},valide:{},mode:"entrainement",src:"libre"};
+let P=ls.get("prefs",{sel:[],n:10,mode:"entrainement"});if(!ls.get("n10",0)){P.n=10;ls.set("n10",1)}P.niv=P.niv||1;P.typ="";
+const BV="v2";if(ls.get("bv",null)!==BV){ls.set("hist",{});ls.set("serie",null);ls.set("bv",BV)}
+let H=ls.get("hist",{});   /* cle -> {box, due, vu, faux} */
+let F=ls.get("drapeaux",{});
+let J=ls.get("jours",{});   /* jour -> matière -> [propositions, justes] */
+const cle=q=>q.m+"|"+q.id, Q=k=>IDX[k], today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const plus=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const ALIAS={"RI vasculaire":"Cours avancés","Livre RI":"Guide RI"};   /* nom affiché ; la clé de la banque ne change pas, l'historique en dépend */
+const court=m=>{const s=m.replace(/^\d\d[a-z]{0,2} /,"");return ALIAS[s]||s};
+/* rubrique affichée : les livres à part, toujours après les cours du DES */
+const LIVRES="Mes livres",rub=q=>q.t==="Livre"||court(q.m)==="Cours avancés"?LIVRES:q.t;
+const triRub=(a,b)=>(a===LIVRES)-(b===LIVRES)||a.localeCompare(b);
+const PAL=["#ff5a5f","#12a594","#f59e0b","#3b82f6","#8b5cf6","#e5487d","#0ea5e9","#f97316","#14b8a6","#6366f1","#84cc16","#64748b"];
+const grp=m=>/NRI/.test(m)?"10 Neuroradiologie interventionnelle":m;
+let COL={};const col=m=>COL[grp(m)]||"#64748b";
+const ICO={
+estomac:'<path d="M9.5 2v4.5c0 3-1 4.6-3.4 5.2C3.8 12.3 2.5 13.8 2.5 16v3.5"/><path d="M13 2v2.6c.9-1 2.1-1.6 3.4-1.6 3.1 0 5.1 2.7 5.1 6.4 0 6.4-4.4 11.1-9.8 11.1-2.6 0-4.4-1.2-5.2-3.2v2.2"/>',
+rein:'<path d="M13.5 3C8.5 2 4.5 6.3 4.5 12s4 10 9 9c3-.6 3.8-3.4 2.3-5.5-1.7-2.3-1.7-4.7 0-7C17.300 6.400 16.500 3.600 13.500 3z"/><path d="M15 12h2.500c1.500 0 2.300.9 2.300 2.500V22"/>',
+coeur:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+seringue:'<path d="M18 2l4 4M20 4l-9 9M14 7l3 3M8 13l3 3M11 10l3 3M5 16l3 3M7.5 14.5L3 19l2 2 4.5-4.5"/>',
+poumon:'<path d="M12 3v6.5M12 9.5l-3.5 3M12 9.5l3.5 3"/><path d="M8.5 5.5C5.5 6.5 3 12 3 17.5c0 2.3 1.2 3.2 3 2.7l2-.6c1.4-.4 2-1.2 2-2.6V7.5c0-1.5-.5-2.3-1.5-2zM15.5 5.5C18.5 6.5 21 12 21 17.5c0 2.3-1.2 3.2-3 2.7l-2-.6c-1.4-.4-2-1.2-2-2.6V7.5c0-1.5.5-2.3 1.5-2z"/>',
+cerveau:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-5 1M8 9.5h2M14 12.5h2"/>',
+os:'<g transform="rotate(-45 12 12)" fill="currentColor" stroke="none"><rect x="4.5" y="10.2" width="15" height="3.6" rx="1.8"/><circle cx="4" cy="9.6" r="2.7"/><circle cx="4" cy="14.4" r="2.7"/><circle cx="20" cy="9.6" r="2.7"/><circle cx="20" cy="14.4" r="2.7"/></g>',
+vaisseau:'<path d="M5 22c0-5 2-8 6-10s6-5 6-10" stroke-width="3.2"/><path d="M11 12c3 0 6 1 8 4" stroke-width="2.4"/><path d="M8.5 15.5c-2 0-4-1-5.5-3" stroke-width="2"/>',
+coil:'<path d="M2 20l4-4"/><g transform="rotate(-45 13 11)"><ellipse cx="8" cy="11" rx="2" ry="4.5"/><ellipse cx="11.3" cy="11" rx="2" ry="4.5"/><ellipse cx="14.6" cy="11" rx="2" ry="4.5"/><ellipse cx="17.9" cy="11" rx="2" ry="4.5"/></g>',
+aorte:'<path d="M12 2v9c0 2-1 3-3 5l-4 6M12 11c0 2 1 3 3 5l4 6" stroke-width="3"/><path d="M12 6h3.5M12 8.5H8.5" stroke-width="2"/>',
+pigtail:'<path d="M3 21L13 11"/><path d="M13 11c2-2 5-2 6.5-0.5s1.2 4-.8 5.2-4.2.2-4.2-1.8 1.8-3 3.2-2"/>',
+oreille:'<path d="M6 8.500a6.500 6.500 0 1 1 13 0c0 6-6 6-6 10a3.500 3.500 0 1 1-7 0"/><path d="M15 8.500a2.500 2.500 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
+bouclier:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+sonde:'<circle cx="14" cy="10" r="4.5"/><path d="M3 21l8-8M14 2.5v1.5M14 16v1.5M6.5 10H8M20 10h1.5M19 5l-1 1M9 5l1 1M19 15l-1-1"/>',
+cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'};
+const ico=m=>{const n=/Cardiaque/.test(m)?"coeur":/Thoraci/.test(m)?"poumon":/Digestive/.test(m)?"estomac":/G[ée]nito/.test(m)?"rein":/NRI|Neuroradio/.test(m)?"cerveau":/T[êe]te et Cou/.test(m)?"oreille":/Conso|Musculo/.test(m)?"os":/Embolisation/.test(m)?"coil":/Aorte/.test(m)?"aorte":/veineuse/.test(m)?"vaisseau":/Percut/.test(m)?"sonde":/Infiltr/.test(m)?"cible":/Tronc/.test(m)?"bouclier":"pigtail";return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`};
+
+const parent=()=>SEM&&(S.vue==="matiere"||S.vue==="choix")?"reviser":"accueil";
+let avT;$("profilBtn").onclick=()=>{clearTimeout(avT);$("avenir").textContent="Profil et connexion : à venir";avT=setTimeout(()=>$("avenir").textContent="",2600)};
+function montre(v){S.vue=v;$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil";$("profilBtn").hidden=v!=="accueil";$("avenir").textContent="";if(v==="accueil")accueil();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
+function sauve(){if(S.serie.length)ls.set("serie",S.fini?null:S)}
+
+/* ---------- chargement ---------- */
+async function charge(){
+  try{B=await (await fetch("banque.json")).json()}catch(e){$("chiffres").textContent="La banque n'a pas pu être chargée.";return}
+  B.forEach(q=>IDX[cle(q)]=q);
+  try{const r=await fetch("semaine.json");if(r.ok)SEM=await r.json()}catch(e){}
+  let CFG=null;try{const r=await fetch("perso.json");if(r.ok)CFG=await r.json()}catch(e){}
+  $("chiffres").hidden=true;
+  const nc=new Set(B.map(q=>q.m+q.c)).size,nm=new Set(B.map(q=>q.m)).size;
+  $("bqTotal").textContent=`${B.length} questions · ${nc} ${B[0]?.t==="Livre"?"fiches":"cours"}`+(nm>1?` · ${nm} matières`:"");
+  mats();arbre();
+  {const nt={};B.forEach(q=>{const t=typeQ(q);nt[t]=(nt[t]||0)+1});if(!nt[P.typ])P.typ="";
+  document.querySelectorAll(".typSel").forEach(s=>s.innerHTML=`<option value="">Tous les types de questions</option>`+TYPES.filter(t=>nt[t]).map(t=>`<option value="${esc(t)}">${esc(t)} (${nt[t]})</option>`).join(""))}
+  if(SEM){document.querySelector("#accueil h1").textContent="Mes révisions";$("brandSub").textContent="Espace perso";document.title="Mes QCM DES";$("semaine").hidden=false;$("semTitre").textContent=SEM.titre;$("go").className="btn ghost";$("go").textContent="M'entraîner";$("go").onclick=versMatieres;$("reviser").append($("secMats"));connecteDb()}
+  else if(CFG){document.querySelector("#accueil h1").textContent=CFG.h1;$("brandSub").textContent=CFG.sub;document.title=CFG.titre;connecteDb()}
+  const hot=window.claude?.hot;
+  const go=d=>{const s=d&&d.serie&&d.serie.length?d:ls.get("serie",null);if(s&&s.vue==="quiz"&&d&&d.serie){S=s;rendQ();montre("quiz")}else montre("accueil");hot?.snapshot(()=>S)};
+  hot?.ready?hot.ready(go):go(hot?.data??{});
+}
+function accueil(){
+  const s=ls.get("serie",null);
+  $("reprise").hidden=!(s&&s.serie?.length&&Object.keys(s.valide||{}).length);
+  if(s&&s.serie?.length){const n=Object.keys(s.valide||{}).length;$("repInfo").textContent=`${n} sur ${s.serie.length} questions faites${s.mode==="examen"?" · examen":""}`}
+  const dus=aRevoir();$("arevoir").hidden=!dus.length;$("arvInfo").textContent=`${dus.length} question${dus.length>1?"s":""} ratée${dus.length>1?"s":""} à reprendre`;
+  if(SEM)majSemaine();stats();evol();
+}
+
+/* ---------- répétition des erreurs (navigateur) ---------- */
+function note(q,choix){
+  const k=cle(q),h=H[k]||{box:0,due:0,vu:0,faux:[]},faux=L.split("").filter((l,j)=>!!choix[j]!==q.v[j]);
+  h.vu++;h.faux=faux;
+  if(faux.length){h.box=1;h.due=plus(1)}else if(h.box){h.box++;h.due=h.box===2?plus(3):h.box===3?plus(7):0;if(h.box>3)h.box=0}
+  H[k]=h;ls.set("hist",H);
+  const d=new Date(),der=ls.get("seance",null),sc=der&&d-der.t<PAUSE?der.k:cleSeance(d);ls.set("seance",{k:sc,t:+d});
+  compte(J[sc]??={},q.m,q,faux);ls.set("jours",J);
+}
+const aRevoir=()=>Object.entries(H).filter(([k,h])=>h.box&&h.due&&h.due<=today()&&IDX[k]).map(([k])=>k);
+
+/* ---------- suivi personnel : page perso seulement ---------- */
+async function connecteDb(){
+  try{
+    db=await window.claude?.use("db");if(!db)return;
+    (await db.collection("reponses").get()).docs.forEach(d=>{hist[d.id]=d.data()});
+    accueil();
+  }catch(e){db=null}
+}
+const idDoc=k=>k.replace(/[^A-Za-z0-9]+/g,"-");
+function majSemaine(){
+  const faits=SEM.ids.filter(k=>hist[SEM.semaine+"_"+idDoc(k)]).length,n=SEM.ids.length;
+  const fait=n>0&&faits===n,b=$("semaine");
+  b.disabled=fait;if(fait){$("chiffres").after(b);b.after($("reprise"));$("reprise").after($("versSuivi"));$("stats").after($("ctaBox"))}else{$("chiffres").after($("versSuivi"));$("versSuivi").after(b);b.after($("reprise"));$("stats").after($("ctaBox"))}b.classList.toggle("main",!fait);b.classList.toggle("fait",fait);$("go").classList.toggle("ghost",!fait);
+  $("semTitre").textContent=fait?"Révision de la semaine terminée":SEM.titre;
+  $("semInfo").hidden=fait;$("semInfo").textContent=fait?`${SEM.titre} · ${n} questions faites`:faits===0?`${n} questions sur ${SEM.cours.length} cours · à commencer`:`Reprendre : ${faits} sur ${n} faites`;
+}
+async function enregistre(q,choix){
+  if(!db)return;
+  const faux=L.split("").filter((l,j)=>!!choix[j]!==q.v[j]);
+  const sem=S.src==="semaine"?SEM.semaine:"libre-"+today();
+  const doc={semaine:sem,m:q.m,c:q.c,id:q.id,choix:choix.map(Boolean),faux,juste:!faux.length,date:new Date().toLocaleString("fr-FR")};
+  const id=sem+"_"+idDoc(cle(q))+(S.src==="semaine"?"":"-"+Date.now());
+  try{await db.doc("reponses/"+id).set(doc);hist[id]=doc}catch(e){}
+}
+async function drapeauDb(q,on){if(!db)return;try{const id=idDoc(cle(q));on?await db.doc("drapeaux/"+id).set({m:q.m,id:q.id,c:q.c,date:new Date().toLocaleString("fr-FR")}):await db.doc("drapeaux/"+id).delete()}catch(e){}}
+/* type de question déduit du texte : la banque ne le renseigne pas */
+const RCAS=/^\s*(un|une|ce|cette|votre|chez une?)\s+(jeune\s+)?(patiente?|homme|femme|enfant|nourrisson)(?![\wÀ-ÿ])|(patiente?|homme|femme|enfant|garçon|fille)[^.?]{0,40}\sde\s+\d+\s*(ans|mois)/i;
+const RCHIF=/[<>≥≤]\s*\d|\d\s*(?:%|°|(?:mm|cm|µm|mmHg|ml|l|µg|mg|g|kg|UH|HU|Gy|mGy|mSv|ms|s|min|minutes?|h|heures?|jours?|semaines?|mois|ans|kV|mA|MHz|bpm|F|Fr|French|G|T|W|fois)(?![\wÀ-ÿ]))/i;
+const RDEF=/défini|classification|classé|désigne|correspond à|critère|stade|grade/i;
+const TYPES=["Chiffres et seuils","Cas cliniques","Définitions et classifications","Sémiologie","Technique et protocoles","Indications et contre-indications","Études","Autres connaissances"];   /* ordre du menu */
+/* départage ce qui tombait dans « Autres » : la proposition d'abord, l'énoncé ensuite */
+const RFIN=[
+  ["Indications et contre-indications",/indications?(?![\wÀ-ÿ])|indiquée?s?(?![\wÀ-ÿ])|recommandée?s?(?![\wÀ-ÿ])|première intention/i],
+  ["Sémiologie",/(hyper|hypo|iso)-?(signal|dens|échog|intens|atténu)|rehauss|prise de contraste|signes?\s+(de|du|d['’]|en)|sémiolog|aspect|épaississ|calcifi|nodul|opacité|verre dépoli|condensation|œdème|oedème/i],
+  ["Technique et protocoles",/séquence|acquisition|protocole|technique|inject|produit de contraste|collimation|reconstruction|synchronis|gating|apnée|artéfact|artefact|ponction|voie d['’]abord|cathéter|introducteur|sonde|aiguille|coil|guidage/i]];
+const affine=(q,p)=>{for(const t of [p,q.q]){const r=RFIN.find(([,x])=>x.test(t));if(r)return r[0]}return "Autres connaissances"};
+const logique=(q,p)=>RCAS.test(q.q)?"Cas cliniques":RCHIF.test(p)?"Chiffres et seuils":q.e?"Études":RDEF.test(q.q+" "+p)?"Définitions et classifications":affine(q,p);
+/* type d'une question : celui de la majorité de ses propositions */
+const TQ={},typeQ=q=>TQ[cle(q)]??=(()=>{const c={};q.p.forEach(p=>{const t=logique(q,p);c[t]=(c[t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]||TYPES.indexOf(a[0])-TYPES.indexOf(b[0]))[0][0]})();
+const garde=q=>P.sel.includes(q.m+"|"+q.c)&&(q.n||2)<=P.niv&&(!P.typ||typeQ(q)===P.typ);
+function stats(){
+  const der={};Object.values(db?hist:{}).forEach(x=>{const k=x.m+"|"+x.id;if(!der[k]||(tps(x)||0)>=(tps(der[k])||0))der[k]=x});
+  let r=Object.entries(der).filter(([k])=>IDX[k]);if(!r.length)r=Object.entries(H).filter(([k])=>IDX[k]);
+  const nq=r.length,s=n=>n>1?"s":"",nd=Object.keys(F).length;
+  const info=[nq?`${nq} question${s(nq)} travaillée${s(nq)}`:"",nd?`${nd} marquée${s(nd)} douteuse${s(nd)}`:""].filter(Boolean).join(" · ");
+  $("suiviCarte").textContent=info;$("versSuivi").hidden=!info;
+  $("stats").hidden=$("arevoir").hidden;if(!nq)return;
+  const crs={};
+  r.forEach(([k,x])=>{
+    const q=IDX[k],faux=x.faux||[];
+    const p=crs[q.m+"|"+q.c]??={n:0,ok:0,f:0,m:q.m,c:q.c};p.n++;p.f+=faux.length;if(!faux.length)p.ok++;
+  });
+  /* au moins 2 questions vues, sinon une seule erreur classerait le cours */
+  const faibles=Object.entries(crs).filter(([k,p])=>p.n>1&&p.ok<p.n*.7&&ls.get("retravailles",{})[k]!==today()).sort(([,a],[,b])=>a.ok/a.n-b.ok/b.n||b.f/b.n-a.f/a.n).slice(0,$("arevoir").hidden?2:1);
+  $("stats").hidden=!faibles.length&&$("arevoir").hidden;$("statsBody").innerHTML=(faibles.map(([k,p])=>`<button class="carte" data-k="${esc(k)}"><div><b>${esc(court(p.c))}</b><span>${p.n-p.ok} question${s(p.n-p.ok)} ratée${s(p.n-p.ok)} sur ${p.n}</span></div></button>`).join(""));
+    
+    
+    
+}
+
+$("statsBody").addEventListener("click",e=>{const b=e.target.closest(".carte");if(!b)return;
+  const pool=B.filter(q=>q.m+"|"+q.c===b.dataset.k);
+  demarre(melange(pool).slice(0,20).sort((x,y)=>(x.n||2)-(y.n||2)).map(cle),"entrainement","libre");S.ck=b.dataset.k;sauve()});
+
+/* ---------- évolution ---------- */
+const isoJour=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const PAUSE=30*60*1000;   /* au-delà, nouvelle séance */
+const cleSeance=d=>isoJour(d)+" "+String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0");
+const tps=x=>{const d=String(x.date||"").match(/^(\d\d)\/(\d\d)\/(\d{4})(?:\D+(\d\d):(\d\d)(?::(\d\d))?)?/);return d?new Date(+d[3],d[2]-1,+d[1],+(d[4]||0),+(d[5]||0),+(d[6]||0)):null};
+let evSel="",evT="";
+/* clé d'une séance : matière§type ; matière seule pour les anciennes réponses sans type connu */
+function compte(o,m,q,faux){
+  if(!q){const p=o[m]??=[0,0];p[0]+=5;p[1]+=5-faux.length;return}
+  q.p.forEach((t,j)=>{const p=o[m+"§"+logique(q,t)]??=[0,0];p[0]++;if(!faux.includes(L[j]))p[1]++});
+}
+function parSeance(){
+  const r=Object.values(db?hist:{});if(!r.length)return J;
+  const D={};let k="",av=null,sem=null;
+  r.map(x=>({x,t:tps(x)})).filter(o=>o.t&&o.x.faux).sort((a,b)=>a.t-b.t).forEach(({x,t})=>{
+    if(!av||t-av>PAUSE||x.semaine!==sem)k=cleSeance(t);av=t;sem=x.semaine;
+    compte(D[k]??={},x.m,IDX[x.m+"|"+x.id],x.faux)});
+  return D;
+}
+function evol(){
+  let D=parSeance(),jours=Object.keys(D).sort();$("evol").hidden=!jours.length;if(!jours.length){$("versSuivi").hidden=true;return}
+  const seances=jours.length<=14;
+  if(!seances){
+    const G={};
+    jours.forEach(j=>{const g=G[j.slice(0,10)]??={};Object.entries(D[j]).forEach(([k,p])=>{const c=g[k]??=[0,0];c[0]+=p[0];c[1]+=p[1]})});
+    D=G;jours=Object.keys(D).sort();
+  }
+  const semaines=jours.length>14;
+  if(semaines){
+    const W={};
+    jours.forEach(j=>{const [a,m,d]=j.split("-").map(Number),t=new Date(a,m-1,d);t.setDate(t.getDate()-(t.getDay()+6)%7);
+      const w=W[isoJour(t)]??={};Object.entries(D[j]).forEach(([k,p])=>{const c=w[k]??=[0,0];c[0]+=p[0];c[1]+=p[1]})});
+    D=W;jours=Object.keys(D).sort();
+  }
+  const ms=[...new Set(jours.flatMap(j=>Object.keys(D[j]).map(k=>k.split("§")[0])))].sort();if(!ms.includes(evSel))evSel="";
+  const ty={};jours.forEach(j=>Object.entries(D[j]).forEach(([k,p])=>{const [m,y]=k.split("§");if(!y||y==="Études"||evSel&&m!==evSel)return;const c=ty[y]??=[0,0];c[0]+=p[0];c[1]+=p[1]}));
+  if(!ty[evT])evT="";
+  $("evTyp").innerHTML=`<option value="">Tous les types</option>`+Object.entries(ty).sort(([a],[b])=>TYPES.indexOf(a)-TYPES.indexOf(b)).map(([y])=>`<option value="${esc(y)}">${esc(y)}</option>`).join("");$("evTyp").value=evT;
+  $("evMat").innerHTML=`<option value="">Toutes matières</option>`+ms.map(m=>`<option value="${esc(m)}">${esc(court(m))}</option>`).join("");$("evMat").value=evSel;
+  const w=$("evCourbe").clientWidth||640,h=matchMedia("(max-width:640px),(max-height:900px)").matches?160:170,g=44,dr=24,ht=24,bs=26,n=jours.length;
+  let lo=0,hi=100;const X=i=>n===1?(g+w-dr)/2:g+20+i*(w-g-dr-20)/(n-1),Y=v=>ht+(hi-v)*(h-ht-bs)/(hi-lo);
+  const serie=(m,y)=>jours.map((j,i)=>{let t=0,o=0;Object.entries(D[j]).forEach(([k,p])=>{const [km,ky]=k.split("§");if((!m||km===m)&&(!y||ky===y)){t+=p[0];o+=p[1]}});return t?{i,v:Math.round(100*o/t)}:null}).filter(Boolean);
+  const ligne=(s,c,e)=>`<polyline points="${s.map(p=>X(p.i)+","+Y(p.v)).join(" ")}" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const s=serie(evSel,evT),c=evSel?col(evSel):"var(--acc)",jm=j=>j.slice(8,10)+"/"+j.slice(5,7);
+  /* échelle resserrée autour des valeurs affichées, par paliers de 10 % */
+  {const vs=[...s,...(evSel||evT?serie(""):[])].map(p=>p.v);if(vs.length){lo=Math.max(0,Math.floor((Math.min(...vs)-5)/10)*10);hi=Math.min(100,Math.ceil((Math.max(...vs)+5)/10)*10);if(hi-lo<20){hi=Math.min(100,lo+20);lo=hi-20}}}
+  const pas=Math.max(1,Math.ceil(n*46/(w-g-dr))),tous=s.length<=8&&n*46<=w-g-dr;
+  $("evCourbe").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc("Propositions justes, "+(evSel?court(evSel):"toutes les matières")+(evT?", "+evT:"")+" : "+s.map(p=>jm(jours[p.i])+jours[p.i].slice(10)+" "+p.v+" %").join(", "))}">`+
+    [lo,(lo+hi)/2,hi].map(v=>`<line x1="${g}" x2="${w-dr+12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v===lo?2:1.5}"${v===lo?"":' stroke-dasharray="2 6"'} stroke-linecap="round"/><text x="${g-10}" y="${Y(v)+4}" text-anchor="end">${v} %</text>`).join("")+
+    jours.map((j,i)=>(n-1-i)%pas?"":`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${jm(j)}</text>`).join("")+
+    (s.length>1?`<polygon points="${X(s[0].i)},${Y(lo)} ${s.map(p=>X(p.i)+","+Y(p.v)).join(" ")} ${X(s[s.length-1].i)},${Y(lo)}" fill="${c}" opacity=".12"/>`:"")+(evSel||evT?ligne(serie(""),"var(--letter)",2.5):"")+ligne(s,c,3.5)+
+    s.map((p,i)=>`<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="${i===s.length-1?6:4.5}" fill="${i===s.length-1?c:"var(--card)"}" stroke="${i===s.length-1?"var(--card)":c}" stroke-width="${i===s.length-1?3:2.5}"/>`+(tous||i===s.length-1?`<text class="val" x="${X(p.i)}" y="${Y(p.v)-11}" text-anchor="middle">${p.v} %</text>`:"")).join("")+`</svg>`;
+  
+}
+$("evMat").addEventListener("change",e=>{evSel=e.target.value;evol()});
+$("evTyp").addEventListener("change",e=>{evT=e.target.value;evol()});
+addEventListener("resize",()=>{if(S.vue==="accueil")evol()});
+
+/* ---------- matières et choix ---------- */
+function mats(){
+  const M={};B.forEach(q=>{(M[grp(q.m)]??={t:q.t,r:rub(q),n:0}).n++});
+  const ord=Object.entries(M).sort((a,b)=>a[1].t.localeCompare(b[1].t)||a[0].localeCompare(b[0]));ord.forEach(([m],i)=>COL[m]=PAL[i%PAL.length]);
+  const NOMS={Appro:"Approfondissement",RI:"Radiologie interventionnelle"};
+  $("mats").innerHTML=[...new Set(ord.map(([,o])=>o.r))].sort(triRub).map(t=>`<h4 class="gt">${esc(NOMS[t]||t)}</h4><div class="grille">`+ord.filter(([,o])=>o.r===t).map(([m,o])=>`<button class="mat1" style="--c:${col(m)}" data-m="${esc(m)}">${ico(m)}<span>${esc(court(m))}</span></button>`).join("")+`</div>`).join("");
+  $("bqMat").innerHTML+=Object.keys(M).sort().map(m=>`<option value="${esc(m)}">${esc(court(m))}</option>`).join("");
+}
+function arbre(){
+  const T={};B.forEach(q=>{const c=((T[rub(q)]??={})[q.m]??={});c[q.c]=(c[q.c]||0)+1});
+  $("arbre").innerHTML=Object.keys(T).sort(triRub).map(t=>`<div class="tuile">${esc(t)}</div>`+Object.keys(T[t]).sort().map(m=>{
+    const cs=T[t][m],n=Object.values(cs).reduce((a,b)=>a+b,0);
+    return `<details class="mat" style="--c:${col(m)}"><summary><label class="hit"><input type="checkbox" class="cm" data-m="${esc(m)}" aria-label="Toute la matière ${esc(court(m))}"></label><i class="dot"></i><span>${esc(court(m))}</span><small>${n}</small></summary><div class="cours">`+
+      Object.keys(cs).sort().map(c=>`<label class="chk"><input type="checkbox" class="cc" data-m="${esc(m)}" data-c="${esc(c)}"><span>${esc(court(c))}</span><small>${cs[c]}</small></label>`).join("")+`</div></details>`}).join("")).join("");
+}
+function coche(sel){document.querySelectorAll(".cc").forEach(c=>c.checked=sel.includes(c.dataset.m+"|"+c.dataset.c));syncMat();majDispo()}
+function syncMat(){document.querySelectorAll(".cm").forEach(cm=>{const all=[...document.querySelectorAll(`.cc[data-m="${CSS.escape(cm.dataset.m)}"]`)];cm.checked=all.every(c=>c.checked);cm.indeterminate=!cm.checked&&all.some(c=>c.checked)});const a=[...document.querySelectorAll(".cc")];$("tout").checked=a.every(c=>c.checked)}
+function majDispo(){
+  P.sel=S.vue==="accueil"||S.vue==="reviser"?choisis():[...document.querySelectorAll(S.vue==="matiere"?".mc:checked":".cc:checked")].map(e=>e.dataset.m+"|"+e.dataset.c);
+  const n=B.filter(garde).length,k=Math.min(n,P.n);
+  document.querySelectorAll(".typSel").forEach(s=>s.value=P.typ);
+  document.querySelectorAll(".nivSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.niv===P.niv));
+  document.querySelectorAll(".lancer").forEach(b=>{b.disabled=!n;b.textContent=n?`M'entraîner · ${k} question${k>1?"s":""}`:"Coche au moins un cours"});
+  document.querySelectorAll(".nbSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===P.n));
+  document.querySelectorAll(".modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===P.mode));
+  document.querySelectorAll(".dockTog span").forEach(s=>s.textContent=[P.n+" questions",P.mode==="examen"?"Examen":"Entraînement",["","Base","+ Appli","Tout"][P.niv],P.typ].filter(Boolean).join(" · "));
+  $("lDock").querySelector(".dockTog span").textContent=[P.mode==="examen"?"Examen":"Entraînement",["","Questions de base","Base et application","Tous les niveaux"][P.niv]].join(" · ");
+  ls.set("prefs",P);
+}
+document.querySelectorAll(".dockTog").forEach(b=>b.onclick=()=>b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true"));
+$("arbre").addEventListener("click",e=>{if(e.target.closest(".hit"))e.stopPropagation()});
+$("arbre").addEventListener("change",e=>{const t=e.target;if(t.classList.contains("cm"))document.querySelectorAll(`.cc[data-m="${CSS.escape(t.dataset.m)}"]`).forEach(c=>c.checked=t.checked);syncMat();majDispo()});
+$("tout").addEventListener("change",e=>{document.querySelectorAll(".cc").forEach(c=>c.checked=e.target.checked);syncMat();majDispo()});
+document.querySelectorAll(".nbSeg").forEach(x=>x.addEventListener("click",e=>{const b=e.target.closest("button");if(b){P.n=+b.dataset.n;majDispo()}}));
+document.querySelectorAll(".nivSeg").forEach(x=>x.addEventListener("click",e=>{const b=e.target.closest("button");if(b){P.niv=+b.dataset.niv;majDispo()}}));
+document.querySelectorAll(".typSel").forEach(s=>s.addEventListener("change",e=>{P.typ=e.target.value;majDispo()}));
+document.querySelectorAll(".modeSeg").forEach(x=>x.addEventListener("click",e=>{const b=e.target.closest("button");if(b){P.mode=b.dataset.mode;majDispo()}}));
+function melange(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function demarre(keys,mode,src){S={vue:"quiz",serie:keys,i:0,rep:{},valide:{},mode,src,fini:false};rendQ();montre("quiz")}
+$("mLancer").onclick=()=>$("lancer").onclick();
+$("lancer").onclick=()=>{const pool=B.filter(garde);demarre(melange(pool).slice(0,P.n).sort((a,b)=>(a.n||2)-(b.n||2)).map(cle),P.mode,"libre")};
+const plat=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/’/g,"'").toLowerCase();
+function filtreCours(){
+  const mots=plat($("chCours").value).split(/\s+/).filter(Boolean),actif=mots.length>0;let titre=null,total=0;
+  [...$("arbre").children].forEach(el=>{
+    if(el.classList.contains("tuile")){titre=el;el.hidden=actif;return}
+    let n=0;
+    el.querySelectorAll(".cc").forEach(c=>{const t=plat(c.dataset.m+" "+court(c.dataset.m)+" "+court(c.dataset.c)),ok=mots.every(w=>t.includes(w));c.closest(".chk").hidden=!ok;if(ok)n++});
+    el.hidden=!n;total+=n;if(n&&titre)titre.hidden=false;
+    if(actif){el.dataset.avant??=el.open?"1":"0";el.open=n>0}
+    else if(el.dataset.avant){el.open=el.dataset.avant==="1";delete el.dataset.avant}
+  });
+  $("chVide").hidden=total>0;
+}
+$("chCours").addEventListener("input",filtreCours);
+const ouvreChoix=()=>{$("chCours").value="";filtreCours();coche(P.sel);montre("choix")};
+$("go").onclick=ouvreChoix;
+/* liste de cours à réviser : on coche dans la recherche, la liste reste sur l'appareil */
+let LISTE=ls.get("liste",[]),COURS=null;
+const cours=()=>COURS??=(()=>{const cs={};B.forEach(q=>{const k=q.m+"|"+q.c;(cs[k]??={k,m:q.m,c:q.c,n:0}).n++});return cs})();
+const ligne=x=>`<label class="trv"><span class="dot" style="--c:${col(x.m)}"></span><div><b>${esc(court(x.c))}</b><small>${esc(court(x.m))}</small></div><input type="checkbox" data-k="${esc(x.k)}"${LISTE.includes(x.k)?" checked":""}></label>`;
+function cherchePartout(){
+  const mots=plat($("versChoix").value).split(/\s+/).filter(Boolean),actif=mots.length>0;
+  $("mats").hidden=actif;$("trouves").hidden=!actif;
+  const l=actif?Object.values(cours()).filter(x=>{const t=plat(x.m+" "+court(x.m)+" "+court(x.c));return mots.every(w=>t.includes(w))}).sort((a,b)=>a.m.localeCompare(b.m)||a.c.localeCompare(b.c)):[];
+  $("trouves").innerHTML=l.length?l.map(ligne).join(""):"<p>Aucun cours ne correspond.</p>";
+  rendListe();
+}
+/* matières touchées sur l'accueil : toute la matière, sans changer de page */
+let MATS=[];
+const choisis=()=>[...new Set([...LISTE,...Object.values(cours()).filter(x=>MATS.includes(grp(x.m))).map(x=>x.k)])];
+function rendMats(){
+  const seuls=LISTE.filter(k=>!MATS.includes(grp(cours()[k].m))).length,t=[];
+  if(MATS.length===1)t.push(court(MATS[0]));else if(MATS.length)t.push(MATS.length+" matières");
+  if(seuls)t.push(seuls===1&&!t.length?court(cours()[LISTE.find(k=>!MATS.includes(grp(cours()[k].m)))].c):seuls+" cours");
+  $("lQuoi").textContent=t.join(" + ");
+}
+function rendListe(){
+  LISTE=LISTE.filter(k=>cours()[k]);const n=LISTE.length;
+  $("maListe").hidden=!n||!$("trouves").hidden;$("lDock").hidden=!n&&!MATS.length;
+  $("lTitre").textContent=`Ma liste · ${n} cours`;$("lCours").innerHTML=LISTE.map(k=>ligne(cours()[k])).join("");
+  rendMats();if((n||MATS.length)&&(S.vue==="accueil"||S.vue==="reviser"))majDispo();
+}
+$("versChoix").addEventListener("input",cherchePartout);
+$("secMats").addEventListener("change",e=>{const k=e.target.dataset?.k;if(!k)return;LISTE=e.target.checked?[...new Set([...LISTE,k])]:LISTE.filter(x=>x!==k);ls.set("liste",LISTE);rendListe()});
+$("lVide").onclick=()=>{LISTE=[];ls.set("liste",LISTE);rendListe()};
+$("lLancer").onclick=()=>{majDispo();$("lancer").onclick()};
+function versMatieres(){
+  montre("reviser");
+  $("secMats").querySelector("h3").focus({preventScroll:true});
+}
+function ouvreMatiere(m){
+  const qs=B.filter(q=>grp(q.m)===m),cs={};qs.forEach(q=>{const k=q.m+"|"+q.c;cs[k]=(cs[k]||0)+1});
+  const mods=[...new Set(qs.map(q=>q.m))].sort();
+  $("matiere").style.setProperty("--c",col(m));$("mIco").innerHTML=ico(m);$("mNom").textContent=court(m);
+  $("mInfo").textContent=`${Object.keys(cs).length} cours · ${qs.length} questions`;
+  $("mListe").innerHTML=mods.map(md=>(mods.length>1?`<h4 class="gt">${esc(court(md))}</h4>`:"")+Object.keys(cs).filter(k=>k.startsWith(md+"|")).sort().map(k=>{const c=k.slice(md.length+1);return `<label class="crow"><input type="checkbox" class="mc" data-m="${esc(md)}" data-c="${esc(c)}"><b>${esc(c.split(" ")[0])}</b><span>${esc(court(c))}</span><small>${cs[k]}</small></label>`}).join("")).join("");
+  $("mCherche").value="";$("mVide").hidden=true;majTout();montre("matiere");majDispo();
+}
+$("mats").addEventListener("click",e=>{const b=e.target.closest(".mat1");if(!b)return;ouvreMatiere(b.dataset.m)});
+$("lFerme").onclick=()=>{MATS=[];LISTE=[];ls.set("liste",LISTE);cherchePartout()};
+const mVisibles=()=>[...document.querySelectorAll(".mc")].filter(c=>!c.closest(".crow").hidden);
+function majTout(){const a=mVisibles();$("mTout").textContent=a.length&&a.every(c=>c.checked)?"Tout décocher":"Tout cocher"}
+function filtreMat(){
+  const mots=plat($("mCherche").value).split(/\s+/).filter(Boolean);let titre=null,vu=0,total=0;
+  const ferme=()=>{if(titre)titre.hidden=!vu};
+  [...$("mListe").children].forEach(el=>{
+    if(el.tagName==="H4"){ferme();titre=el;vu=0;return}
+    const c=el.querySelector(".mc"),t=plat(c.dataset.c+" "+court(c.dataset.c)+" "+court(c.dataset.m)),ok=mots.every(w=>t.includes(w));
+    el.hidden=!ok;if(ok){vu++;total++}
+  });ferme();
+  $("mVide").hidden=total>0;majTout();
+}
+$("mCherche").addEventListener("input",filtreMat);
+$("mListe").addEventListener("change",()=>{majTout();majDispo()});
+$("mTout").onclick=()=>{const a=mVisibles(),on=!a.every(c=>c.checked);a.forEach(c=>c.checked=on);majTout();majDispo()};
+$("reprise").onclick=()=>{S=ls.get("serie",S);rendQ();montre("quiz")};
+$("arevoir").onclick=()=>demarre(melange(aRevoir()).slice(0,20),"entrainement","revoir");
+$("semaine").onclick=()=>{
+  const keys=SEM.ids.filter(k=>IDX[k]);
+  S={vue:"quiz",serie:keys,i:0,rep:{},valide:{},mode:"entrainement",src:"semaine"};
+  keys.forEach(k=>{const h=hist[SEM.semaine+"_"+idDoc(k)];if(h){S.rep[k]=h.choix;S.valide[k]=true}});
+  const j=keys.findIndex(k=>!S.valide[k]);
+  if(j<0){fin();montre("fin")}else{S.i=j;rendQ();montre("quiz")}
+};
+$("home").onclick=()=>montre(parent());$("brand").onclick=()=>montre("accueil");
+$("retour").onclick=()=>{S.serie=[];ls.set("serie",null);montre("accueil")};
+
+/* ---------- question ---------- */
+const montrer=k=>S.mode==="entrainement"?!!S.valide[k]:!!S.fini;
+function rendQ(){
+  const k=S.serie[S.i],q=Q(k);if(!q)return;const ch=S.rep[k]||[false,false,false,false,false],v=montrer(k);
+  const faits=Object.keys(S.valide).length;
+  $("progBar").style.width=(100*faits/S.serie.length)+"%";
+  $("qPos").textContent=`${String(S.i+1).padStart(2,"0")} / ${String(S.serie.length).padStart(2,"0")} · ${q.e?"étude":["","base","application","approfondi"][q.n||2]}${S.mode==="examen"?" · examen":""}`;
+  $("qCours").textContent=court(q.c);$("qCours").style.setProperty("--c",col(q.m));
+  $("qTexte").textContent=q.q;
+  $("props").innerHTML=q.p.map((p,j)=>{
+    let cls=ch[j]?" on":"",x="";
+    if(v){const bon=!!ch[j]===q.v[j];cls+=bon?" ok":" ko";
+      const jug=q.v[j]?(ch[j]?"cochée, juste":"oubliée"):(ch[j]?"cochée à tort":"non cochée, juste");
+      x=`<span class="x"><span class="pill${q.v[j]?" v":""}">${q.v[j]?"Vraie":"Fausse"}</span><span class="jug">${bon?"✓":"✗"} ${jug}</span>${q.k[j]?(()=>{const m=q.k[j].match(/^(.{4,140}?[.!?])\s+(.*)$/s);return m?`<span class="k"><b>${esc(m[1])}</b> ${esc(m[2])}</span>`:`<span class="k"><b>${esc(q.k[j])}</b></span>`})():""}</span>`}
+    return `<button class="prop${cls}" data-j="${j}" aria-pressed="${!!ch[j]}"${v||S.valide[k]?" disabled":""}><span class="l">${L[j]}</span><span>${esc(p)}</span>${x}</button>`}).join("");
+  const nf=q.v.filter((t,j)=>t!==!!ch[j]).length;
+  $("verdict").className=v?(nf?"ko":"ok"):"";$("qbar").className="qbar"+(v?(nf?" ko":" ok"):"");
+  $("verdict").textContent=v?(nf?`${5-nf}/5 justes`:"Parfait, 5/5"):S.valide[k]?"Réponse enregistrée":"";
+  const der=S.i===S.serie.length-1;
+  $("valider").textContent=!S.valide[k]?"Valider":der?"Voir le bilan":"Continuer";
+  $("prec").disabled=S.i===0;
+  $("drap").setAttribute("aria-pressed",!!F[k]);$("drap").textContent=F[k]?"Marquée douteuse":"Marquer comme douteuse";
+  $("signal").hidden=true;sauve();
+}
+$("props").addEventListener("click",e=>{
+  const b=e.target.closest(".prop");if(!b||b.disabled)return;const k=S.serie[S.i];
+  const ch=[...(S.rep[k]||[false,false,false,false,false])];ch[+b.dataset.j]=!ch[+b.dataset.j];S.rep[k]=ch;rendQ();
+});
+function avance(){
+  const k=S.serie[S.i],q=Q(k);
+  if(!S.valide[k]){S.rep[k]=S.rep[k]||[false,false,false,false,false];S.valide[k]=true;note(q,S.rep[k]);enregistre(q,S.rep[k]);
+    if(S.mode==="entrainement"){rendQ();return}}
+  if(S.i<S.serie.length-1){S.i++;rendQ();scrollTo(0,0)}else{S.fini=true;fin();montre("fin")}
+}
+$("valider").onclick=avance;
+$("prec").onclick=()=>{if(S.i>0){S.i--;rendQ();scrollTo(0,0)}};
+addEventListener("keydown",e=>{if(S.vue!=="quiz"||/INPUT|TEXTAREA/.test(e.target.tagName))return;const j=L.indexOf(e.key.toUpperCase());if(j>=0&&e.key.length===1){document.querySelector(`.prop[data-j="${j}"]`)?.click()}else if(e.key==="Enter"){e.preventDefault();avance()}else if(e.key==="ArrowLeft")$("prec").click()});
+$("drap").onclick=()=>{const k=S.serie[S.i],q=Q(k);if(F[k])delete F[k];else F[k]=today();ls.set("drapeaux",F);drapeauDb(q,!!F[k]);rendQ()};
+function texteSignal(){const q=Q(S.serie[S.i]);return `Question ${q.id} — ${court(q.m)} — ${q.c}\n${q.q}\n\nProblème : ${$("sigTxt").value}`}
+$("sigBtn").onclick=()=>{$("signal").hidden=!$("signal").hidden;
+  if(db){$("sigMail").textContent="Enregistrer pour la revue";$("sigCopy").hidden=true;$("sigAdr").textContent="Je le relis et corrige la banque à la revue du dimanche."}
+  else{$("sigAdr").textContent=`Adresse : ${MAIL}`;majMail()}};
+$("sigMail").addEventListener("click",async e=>{if(!db)return;e.preventDefault();const q=Q(S.serie[S.i]);
+  try{await db.doc("signalements/"+idDoc(cle(q))+"-"+Date.now()).set({m:q.m,c:q.c,id:q.id,note:$("sigTxt").value,date:new Date().toLocaleString("fr-FR")});$("sigMail").textContent="Enregistré";$("sigTxt").value=""}catch(err){$("sigMail").textContent="Échec, réessaie"}});
+function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("QCM DES — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
+$("sigTxt").addEventListener("input",majMail);
+$("sigCopy").onclick=async()=>{try{await navigator.clipboard.writeText(texteSignal());$("sigCopy").textContent="Copié"}catch(e){$("sigCopy").textContent="Copie impossible"}};
+
+/* ---------- bilan ---------- */
+function fin(){
+  if(S.ck){const R=ls.get("retravailles",{});R[S.ck]=today();ls.set("retravailles",R)}
+  const ks=S.serie;let ok=0,sans=0;const err=[];
+  const lignes=ks.map((k,i)=>{const q=Q(k),ch=S.rep[k]||[];
+    const o=L.split("").filter((l,j)=>q.v[j]&&!ch[j]),t=L.split("").filter((l,j)=>!q.v[j]&&ch[j]);const nf=o.length+t.length;ok+=5-nf;if(!nf)sans++;else err.push(k);
+    const det=[o.length?`oubliée${o.length>1?"s":""} : ${o.join(" ")}`:"",t.length?`cochée${t.length>1?"s":""} à tort : ${t.join(" ")}`:""].filter(Boolean).join(" · ");
+    return `<button class="rev" data-i="${i}"><i class="${nf?"ko":""}"></i><span>${esc(q.q)}</span>${nf?`<small>${det}</small>`:""}</button>`});
+  $("finScore").textContent=`${sans} / ${ks.length}`;$("finScore").style.color=sans/ks.length>=.5?"var(--ok)":"var(--ko)";
+  $("finTxt").textContent=`${sans>1?"questions réussies":"question réussie"} sans aucune erreur · ${Math.round(100*ok/(5*ks.length))} % des propositions justes`;
+  $("finListe").innerHTML=lignes.join("");
+  $("refaire").hidden=!err.length;S.err=err;ls.set("serie",null);
+}
+$("finListe").addEventListener("click",e=>{const b=e.target.closest(".rev");if(!b)return;S.i=+b.dataset.i;rendQ();montre("quiz")});
+$("refaire").onclick=()=>demarre(S.err,"entrainement","revoir");
+
+/* ---------- banque ---------- */
+let lim=60;
+function banque(){
+  const t=$("cherche").value.trim().toLowerCase(),rep=$("montrer").checked,m=$("bqMat").value;
+  const f=B.filter(q=>(!m||grp(q.m)===m)&&(!t||(q.q+" "+q.p.join(" ")+" "+q.c+" "+q.m).toLowerCase().includes(t)));
+  let prev="";
+  $("bqListe").innerHTML=f.slice(0,lim).map(q=>{
+    const h=q.m+q.c,head=h!==prev?`<div class="chap" style="--c:${col(q.m)}"><i class="dot"></i><div><small>${esc(court(q.m))}</small><b>${esc(court(q.c))}</b></div></div>`:"";prev=h;
+    return head+`<div class="bq"><h4><small>${esc(q.id)}</small> ${esc(q.q)}</h4><ol>${q.p.map((p,j)=>`<li class="${rep&&q.v[j]?"v":""}">${esc(p)}${rep?`<em>${q.v[j]?"Vraie":"Fausse"}${q.k[j]?" — "+esc(q.k[j]):""}</em>`:""}</li>`).join("")}</ol></div>`}).join("")||"<p>Aucune question.</p>";
+  $("plus").hidden=f.length<=lim;
+}
+
+["cherche","bqMat","montrer"].forEach(i=>$(i).addEventListener(i==="cherche"?"input":"change",()=>{lim=60;banque()}));
+$("plus").onclick=()=>{lim+=60;banque()};
+addEventListener("claude:export",e=>e.detail.setRows("#bqListe",B.map(q=>({Matière:q.m,Cours:q.c,Numéro:q.id,Énoncé:q.q,...Object.fromEntries(q.p.map((p,j)=>[L[j],p+" ("+(q.v[j]?"Vraie":"Fausse")+(q.k[j]?" : "+q.k[j]:"")+")"]))}))));
+
+charge();
+}
+</script>
+</body>
+</html>
