@@ -1,0 +1,24 @@
+/* node outils/test-compte.cjs */
+const assert=require("assert"),{vide,lis,fusion,manque}=require("../compte.js");
+const E=(r={},d={})=>({v:1,r,d});
+// deux appareils hors ligne : aucune réponse perdue, ordre indifférent, stable
+const a=E({"M|1|a":"","M|2|b":"AC"},{"reglages/plan":{v:{n:10},t:5}}),b=E({"M|1|c":"B"},{"reglages/plan":{v:{n:20},t:9},"drapeaux/x":{v:null,t:3}});
+assert.deepEqual(fusion(a,b),fusion(b,a).r&&fusion(a,b));
+for(const f of [fusion(a,b),fusion(b,a)]){assert.equal(Object.keys(f.r).length,3);assert.equal(f.d["reglages/plan"].v.n,20);assert.equal(f.d["drapeaux/x"].v,null);
+  assert(!manque(fusion(f,a),f));assert(!manque(fusion(f,b),f));assert(manque(f,a)&&manque(f,b))}
+// suppression plus récente que la pose : reste supprimée ; l'inverse aussi
+assert.equal(fusion(E({},{"drapeaux/x":{v:{m:1},t:1}}),E({},{"drapeaux/x":{v:null,t:2}})).d["drapeaux/x"].v,null);
+assert(fusion(E({},{"drapeaux/x":{v:{m:1},t:3}}),E({},{"drapeaux/x":{v:null,t:2}})).d["drapeaux/x"].v);
+// même instant : même résultat dans les deux sens
+{const x=E({},{"reglages/plan":{v:{n:1},t:4}}),y=E({},{"reglages/plan":{v:{n:2},t:4}});assert.deepEqual(fusion(x,y),fusion(y,x))}
+// cartes revues le même jour : additionnées ; une carte vue n'est plus ratée
+{const x=E({},{"reglages/retenus":{v:{j:1,vus:["a"],rates:["b"]},t:1}}),y=E({},{"reglages/retenus":{v:{j:1,vus:["b"],rates:["c"]},t:2}});
+ for(const f of [fusion(x,y),fusion(y,x)])assert.deepEqual(f.d["reglages/retenus"].v,{j:1,vus:["a","b"],rates:["c"]})}
+// série du jour : la première préparée reste
+{const x=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["a","b"]},t:1}}),y=E({},{"reglages/recue":{v:{p:"j",n:2,ids:["c","d"]},t:2}});
+ for(const f of [fusion(x,y),fusion(y,x)])assert.deepEqual(f.d["reglages/recue"].v.ids,["a","b"])}
+// lecture : vide accepté, format inconnu refusé, entrées douteuses écartées
+assert.deepEqual(lis(""),vide());
+for(const t of ["{","[]","null",'{"v":2,"r":{},"d":{}}','{"v":1}'])assert.throws(()=>lis(t),e=>e.code==="illisible");
+assert.deepEqual(lis('{"v":1,"r":{"M|1|a":"AB","x":"A","M|1|b":"<b>"},"d":{"autre/x":{"v":{},"t":1},"faits/x":{"v":{"k":1},"t":1},"faits/y":{"v":3,"t":1}}}'),E({"M|1|a":"AB"},{"faits/x":{v:{k:1},t:1}}));
+console.log("compte : ok");
