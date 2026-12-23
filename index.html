@@ -62,6 +62,20 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .etapes svg{flex:none;width:48px;height:48px;padding:12px;border-radius:14px;background:var(--acc50);color:var(--acc)}
 .etapes b{display:block;font-size:18px;font-weight:800;line-height:1.3}.etapes span{color:var(--mute);font-weight:500;line-height:1.4}
 #sansCompte{display:block;width:100%;margin-top:6px;font-weight:600}#sansCompte:disabled{opacity:.4}
+#installer{margin-top:14px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font-size:15px}#installer summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:700;cursor:pointer;list-style:none}#installer summary::-webkit-details-marker{display:none}
+#installer summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 12px;flex:none}#installer[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+#installer p{margin:0 0 12px}#installer svg{width:20px;height:20px;vertical-align:-4px}
+/* inutile sur ordinateur, ou une fois le site ouvert depuis l'écran d'accueil */
+@media (hover:hover) and (pointer:fine),(display-mode:standalone){#installer{display:none}}
+/* ordinateur : les étapes côte à côte */
+@media (min-width:900px){
+body:has(#connexion:not([hidden])) header.top .wrap,#connexion{max-width:1080px}
+#connexion{padding-top:min(9vh,72px)}#connexion h1{font-size:48px;text-align:center;margin-bottom:48px}
+.etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:36px}.etapes li{flex-direction:column;align-items:center;text-align:center;gap:14px;padding:0}
+.etapes li:not(:last-child)::before{left:calc(50% + 44px);right:calc(-50% + 20px);top:31px;bottom:auto;width:auto;height:2px}
+.etapes svg{width:64px;height:64px;padding:16px;border-radius:18px}.etapes span{text-wrap:balance}.etapes b{margin-bottom:2px}
+#connexion>:not(h1,.etapes){max-width:440px;margin-left:auto;margin-right:auto;text-align:center}
+}
 #cEntre{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}#cEntre svg{width:22px;height:22px}
 #profil #groupes{display:grid;grid-template-columns:1fr 1fr}#profil #groupes button{font-size:14px;overflow-wrap:anywhere}#compteBloc{margin-top:18px}#compteBloc .btn{width:100%;margin-bottom:12px}#compteBloc p{margin:0 0 6px;overflow-wrap:anywhere}#compteBloc .lnk{margin-right:18px;display:inline-block}#cMail{font-weight:700}
 </style>
@@ -279,6 +293,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
   <p class="leg" id="cMsg" role="status"></p>
   <p class="leg">Ta progression est enregistrée sur ton propre Google Drive. Le site n'y voit aucun autre fichier, et personne d'autre ne reçoit tes réponses. <a href="confidentialite.html">Confidentialité</a></p>
   <button class="lnk" id="sansCompte" disabled>M'entraîner sans compte, sans rien enregistrer</button>
+  <details id="installer"><summary>Mettre le site sur ton écran d'accueil</summary><p><b>iPhone, avec Safari :</b> touche Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500V21h13V10.500H17"/></svg>, puis « Sur l'écran d'accueil ».</p><p><b>Android, avec Chrome :</b> touche le menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></details>
 </main>
 <main id="choix" class="wrap" hidden>
   <h2>Choisir les cours</h2>
@@ -569,7 +584,7 @@ async function charge(){
   {const nt={};B.forEach(q=>{const t=typeQ(q);nt[t]=(nt[t]||0)+1});if(!nt[P.typ])P.typ="";
   document.querySelectorAll(".typSel").forEach(s=>s.innerHTML=`<option value="">Tous les types de questions</option>`+TYPES.filter(t=>nt[t]).map(t=>`<option value="${esc(t)}">${esc(t)} (${nt[t]})</option>`).join(""))}
   document.querySelectorAll(".appSeg").forEach(x=>x.hidden=!B.some(q=>q.a));
-  $("reviser").append($("secMats"));
+  $("reviser").append($("secMats"));if(CO)$("compteBloc").after($("installer"));
   if(!CO){$("sansCompte").disabled=false;return}
   $("titre").textContent="Mes révisions";$("titre").classList.add("vh");$("brandSub").textContent="Mon espace";
   $("go").onclick=entraine;$("choisir").onclick=versMatieres;
@@ -596,7 +611,8 @@ async function litDb(){
   REC=rg.recue||null;BASE={g:[],m:[],hors:[]};(await lis("base")).forEach(d=>{const x=d.data();if(x.on)BASE[x.t].push(x.k)});PLAN={rythme:"jour",n:10,...rg.plan};
   await rtSync();
 }
-Compte.surChange=async()=>{if(!CO)return;await litDb();if(S.vue==="accueil")accueil();if(S.vue==="profil")rendProfil();if(S.vue==="progression"){stats();courbes()}};
+Compte.surChange=async()=>{if(!CO||!B.length)return;   /* banque pas encore chargée : charge() relira tout */
+  await litDb();if(S.vue==="accueil")accueil();if(S.vue==="profil")rendProfil();if(S.vue==="progression"){stats();courbes()}};
 const idDoc=k=>k.replace(/[^A-Za-z0-9]+/g,"-");
 /* série reçue : une par jour ou par semaine selon le plan, composée une fois l'historique lu */
 let REC=null,PRET=false;

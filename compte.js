@@ -120,7 +120,7 @@ async function passe(){
     const l=await fichiers(),kF=base()+"fichier",connu=localStorage.getItem(kF);
     if(!l.length&&connu){
       /* sauvegarde supprimée depuis un autre appareil : ne pas la recréer */
-      try{await api(API+"files/"+encodeURIComponent(connu)+"?fields=id")}catch(e){if(e.code==="absent"){efface(compte.id);location.reload();return}throw e}
+      try{await api(API+"files/"+encodeURIComponent(connu)+"?fields=id")}catch(e){if(e.code==="absent"){pose("ok");efface(compte.id);location.reload();return}throw e}
       throw err("drive");
     }
     let loin=vide(),premier=null;
