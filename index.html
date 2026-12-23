@@ -56,8 +56,13 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 #home::before{content:"";width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
 #syncBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
 #pied{margin-top:20px;font-size:13px;text-align:center}#pied a,#connexion a{color:var(--mute)}
-#connexion{padding-block:20px 56px}#connexion h2{font-size:28px;margin:0 0 14px}#connexion li{margin:4px 0}
-#cEntre{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:18px 0 10px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}#cEntre svg{width:22px;height:22px}
+#connexion{padding-block:24px 40px}#connexion h1{font-size:clamp(30px,8vw,42px);margin:0 0 22px;text-wrap:balance}#connexion .leg{font-size:14px}#connexion #cMsg:empty{display:none}
+.etapes{list-style:none;margin:0;padding:0}.etapes li{position:relative;display:flex;gap:16px;padding-bottom:18px}
+.etapes li:not(:last-child)::before{content:"";position:absolute;left:23px;top:48px;bottom:0;width:2px;background:var(--line)}
+.etapes svg{flex:none;width:48px;height:48px;padding:12px;border-radius:14px;background:var(--acc50);color:var(--acc)}
+.etapes b{display:block;font-size:18px;font-weight:800;line-height:1.3}.etapes span{color:var(--mute);font-weight:500;line-height:1.4}
+#sansCompte{display:block;width:100%;margin-top:6px;font-weight:600}#sansCompte:disabled{opacity:.4}
+#cEntre{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}#cEntre svg{width:22px;height:22px}
 #profil #groupes{display:grid;grid-template-columns:1fr 1fr}#profil #groupes button{font-size:14px;overflow-wrap:anywhere}#compteBloc{margin-top:18px}#compteBloc .btn{width:100%;margin-bottom:12px}#compteBloc p{margin:0 0 6px;overflow-wrap:anywhere}#compteBloc .lnk{margin-right:18px;display:inline-block}#cMail{font-weight:700}
 </style>
 <header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png" alt=""><span>QCM DES<small id="brandSub">Radiologie</small></span></button><button id="home" hidden>Accueil</button><div id="aff" title="Affichage jour, nuit ou automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><select aria-label="Affichage"><option value="auto">Automatique</option><option value="jour">Jour</option><option value="nuit">Nuit</option></select></div><button id="profilBtn" type="button" aria-label="Réglages et plan de révision" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
@@ -166,11 +171,10 @@ sel.addEventListener("change",()=>{pose(sel.value);try{localStorage.setItem("qcm
 .fl label{display:grid;place-items:center;width:44px;height:44px;flex:none}.fl input{width:24px;height:24px;accent-color:var(--acc)}
 .fl>div{flex:1;padding:8px 0}.fl button{flex:1;background:none;border:0;text-align:left;padding:8px 0;min-height:48px}.fl b{display:block;font-weight:700;line-height:1.3}.fl small{color:var(--mute);font-weight:600;font-size:13px}
 </style>
-<main id="accueil" class="wrap">
+<main id="accueil" class="wrap" hidden>
   <h1 id="titre">Révise tes cours du DES</h1>
   <p id="chiffres">Chargement de la banque…</p>
   <div id="syncBar" role="status" hidden><span id="syncTxt"></span><button class="lnk" id="syncBtn">Reprendre</button></div>
-  <button class="carte" id="promo" hidden><div><b>Suivre ma progression</b><span>Avec un compte Google : série du jour, erreurs à revoir, évolution</span></div></button>
   <button class="carte" id="reprise" hidden><div><b>Reprendre la série</b><span id="repInfo"></span></div></button>
   <section class="sec" id="versSuivi" role="button" tabindex="0" aria-label="Voir mon évolution par matière" hidden><h3>Mon évolution <span aria-hidden="true">›</span></h3><div id="evol" hidden><div id="evCourbe"></div></div></section>
   <section class="sec" id="stats" hidden><h3>Pour progresser</h3><button type="button" id="progInfo" aria-label="Comment ces cours sont choisis" aria-expanded="false" aria-controls="progAide" hidden>i</button><p id="progAide" hidden>Le cours où ta note moyenne est la plus basse, d'après tes réponses des jours précédents (au moins 2 questions par cours). Touche un cours pour 5 QCM : tes questions ratées d'abord, puis des nouvelles. Une fois la série finie, le cours suivant prend sa place jusqu'au lendemain.</p><div id="statsBody"></div></section>
@@ -264,13 +268,17 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
   </section>
 </main>
 <main id="connexion" class="wrap" hidden>
-  <h2>Suivre ma progression</h2>
-  <p>Avec un compte Google, tu retrouves sur tous tes appareils :</p>
-  <ul><li>une série du jour ou de la semaine, tirée de tes cours ;</li><li>tes erreurs à revoir et les cours à retravailler ;</li><li>ton évolution par matière.</li></ul>
-  <p>Ta progression est enregistrée sur ton propre Google Drive, dans un dossier réservé à ce site. Le site ne voit aucun autre fichier, et personne d'autre ne reçoit tes réponses.</p>
+  <h1>Révise tes cours du DES de radiologie</h1>
+  <ol class="etapes">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 6.500l1.500 1.500 3-3M3.500 16.500l1.500 1.500 3-3M12 7h8.500M12 17h8.500"/></svg><div><b>Choisis tes cours</b><span>Une matière entière ou un seul cours.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><div><b>Fais ta série du jour</b><span>Quelques QCM tirés de tes cours, avec la correction.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/></svg><div><b>Revois tes erreurs</b><span>Ce que tu as raté t'est reposé.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15l3.500-4 3 2.500L20 7"/></svg><div><b>Suis tes progrès</b><span>Une note par matière, sur tous tes appareils.</span></div></li>
+  </ol>
   <button class="btn" id="cEntre" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Continuer avec Google</button>
   <p class="leg" id="cMsg" role="status"></p>
-  <p class="leg">Sans compte, tu peux faire tous les QCM, mais rien n'est enregistré. <a href="confidentialite.html">Confidentialité</a></p>
+  <p class="leg">Ta progression est enregistrée sur ton propre Google Drive. Le site n'y voit aucun autre fichier, et personne d'autre ne reçoit tes réponses. <a href="confidentialite.html">Confidentialité</a></p>
+  <button class="lnk" id="sansCompte" disabled>M'entraîner sans compte, sans rien enregistrer</button>
 </main>
 <main id="choix" class="wrap" hidden>
   <h2>Choisir les cours</h2>
@@ -544,13 +552,15 @@ sonde:'<circle cx="14" cy="10" r="4.5"/><path d="M3 21l8-8M14 2.5v1.5M14 16v1.5M
 cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'};
 const ico=m=>{const n=/Cardiaque/.test(m)?"coeur":/Thoraci/.test(m)?"poumon":/Digestive/.test(m)?"estomac":/G[ée]nito/.test(m)?"rein":/NRI|Neuroradio/.test(m)?"cerveau":/T[êe]te et Cou/.test(m)?"oreille":/Conso|Musculo/.test(m)?"os":/Embolisation/.test(m)?"coil":/Aorte/.test(m)?"aorte":/veineuse/.test(m)?"vaisseau":/Percut/.test(m)?"sonde":/Infiltr/.test(m)?"cible":/Tronc/.test(m)?"bouclier":"pigtail";return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`};
 
-const parent=()=>CO&&(S.vue==="matiere"||S.vue==="choix")?"reviser":"accueil";
-function montre(v){S.vue=v;$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
+/* sans compte, l'accueil est la présentation du site : on revient plutôt aux matières */
+const parent=()=>S.vue!=="reviser"&&(!CO||S.vue==="matiere"||S.vue==="choix")?"reviser":"accueil";
+function montre(v){if(v==="accueil"&&!CO)v="connexion";S.vue=v;$("retour").textContent=$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil"||v==="connexion";$("profilBtn").hidden=v==="connexion";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
 function sauve(){if(S.serie.length)ls.set("serie",S.fini?null:S)}   /* sans série en mémoire (page rouverte), la série gardée reste en place */
 
 /* ---------- chargement ---------- */
 async function charge(){
-  try{B=await (await fetch("banque.json")).json()}catch(e){$("chiffres").textContent="La banque n'a pas pu être chargée.";return}
+  if(CO)$("accueil").hidden=false;else montre("connexion");
+  try{B=await (await fetch("banque.json")).json()}catch(e){$("chiffres").textContent=$("cMsg").textContent="La banque n'a pas pu être chargée. Recharge la page.";return}
   B.forEach(q=>IDX[cle(q)]=q);
   $("chiffres").hidden=true;
   const nc=new Set(B.map(q=>q.m+q.c)).size,nm=new Set(B.map(q=>q.m)).size;
@@ -559,18 +569,16 @@ async function charge(){
   {const nt={};B.forEach(q=>{const t=typeQ(q);nt[t]=(nt[t]||0)+1});if(!nt[P.typ])P.typ="";
   document.querySelectorAll(".typSel").forEach(s=>s.innerHTML=`<option value="">Tous les types de questions</option>`+TYPES.filter(t=>nt[t]).map(t=>`<option value="${esc(t)}">${esc(t)} (${nt[t]})</option>`).join(""))}
   document.querySelectorAll(".appSeg").forEach(x=>x.hidden=!B.some(q=>q.a));
-  if(!CO){montre("accueil");return}
+  $("reviser").append($("secMats"));
+  if(!CO){$("sansCompte").disabled=false;return}
   $("titre").textContent="Mes révisions";$("titre").classList.add("vh");$("brandSub").textContent="Mon espace";
-  $("go").onclick=entraine;$("choisir").onclick=versMatieres;$("reviser").append($("secMats"));
+  $("go").onclick=entraine;$("choisir").onclick=versMatieres;
   await litDb();montre("accueil");
   /* la série du jour attend la sauvegarde en ligne, pour être la même sur tous les appareils */
   await Promise.race([Compte.synchro(),new Promise(ok=>setTimeout(ok,5000))]);
   PRET=true;if(S.vue==="accueil")accueil();
 }
 function accueil(){
-  $("promo").hidden=CO||!Compte.pret;
-  ["reprise","versSuivi","stats","retenir","semaine","ctaBox","choisir"].forEach(i=>$(i).hidden=!CO);
-  if(!CO)return;
   $("go").textContent=Object.keys(faits()).length?"M'entraîner":"Choisir mes cours";
   $("infoBtn").hidden=!Object.keys(faits()).length;
   const s=ls.get("serie",null);
@@ -906,10 +914,9 @@ $("profilBtn").onclick=()=>montre(CO?"profil":"connexion");
 const DIT={ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
   reseau:"Pas de connexion à Google. Vérifie internet, puis réessaie.",autre:"Ce n'est pas le même compte Google. Déconnecte-toi d'abord pour en changer.",illisible:"Ta sauvegarde en ligne est illisible. Rien n'a été écrasé ; signale-le par mail.",jeton:"Google demande de te reconnecter.",pause:"Google demande de te reconnecter."};
 const dit=e=>DIT[e?.code]||"Google n'a pas répondu comme prévu. Réessaie dans un instant.";
-if(!CO&&!Compte.pret)$("profilBtn").hidden=true;
 if(!CO){$("profilBtn").setAttribute("aria-label","Se connecter");$("profilBtn").title="Se connecter";$("profilBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>';$("drap").hidden=true}
-$("promo").onclick=()=>montre("connexion");
-/* le script de Google n'est chargé qu'ici : un visiteur sans compte ne le reçoit pas */
+$("sansCompte").onclick=()=>versMatieres();
+/* chargé dès l'accueil : Google n'ouvre sa fenêtre que si le script est prêt au moment du clic */
 const ouvreConnexion=()=>{$("cMsg").textContent="";Compte.prepare().then(()=>$("cEntre").disabled=false,e=>$("cMsg").textContent=dit(e))};
 $("cEntre").onclick=async()=>{$("cEntre").disabled=true;$("cMsg").textContent="Connexion en cours…";try{await Compte.connecte()}catch(e){$("cMsg").textContent=dit(e);$("cEntre").disabled=false}};
 function rendCompte(){
@@ -920,6 +927,9 @@ function rendCompte(){
   if(s==="pause")Compte.prepare().catch(()=>{});
 }
 Compte.surEtat=rendCompte;
+/* autorisation expirée : renouvelée au lancement d'une série, une seule tentative par ouverture ; Google exige un clic */
+let renouvele=false;
+document.addEventListener("click",e=>{if(Compte.etat!=="pause"||renouvele||!e.target.closest("#semaine,#go,#reprise,#retenir,.carte[data-k]"))return;renouvele=true;Compte.reprend().then(()=>renouvele=false,()=>{})},true);
 const reprend=async()=>{try{await Compte.reprend()}catch(e){$("cEtat").textContent=$("syncTxt").textContent=dit(e)}};
 $("syncBtn").onclick=$("cSync").onclick=reprend;
 $("cSort").onclick=async()=>{$("cSort").disabled=true;$("cSort").textContent="Vérification de la sauvegarde…";try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))await Compte.deconnecte(true).catch(()=>{})}$("cSort").disabled=false;$("cSort").textContent="Se déconnecter"};
@@ -1048,7 +1058,7 @@ $("semaine").onclick=()=>{
   if(j<0){fin();montre("fin")}else{S.i=j;rendQ();montre("quiz")}
 };
 $("home").onclick=()=>montre(parent());$("brand").onclick=()=>montre("accueil");
-$("retour").onclick=()=>{S.serie=[];ls.set("serie",null);montre("accueil")};
+$("retour").onclick=()=>{S.serie=[];ls.set("serie",null);montre(parent())};
 
 /* ---------- question ---------- */
 const montrer=k=>S.mode==="entrainement"?!!S.valide[k]:!!S.fini;

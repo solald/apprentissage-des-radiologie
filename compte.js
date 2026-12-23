@@ -75,13 +75,13 @@ function garde(e){
 }
 function efface(id){
   Object.keys(localStorage).filter(k=>k.startsWith("qcmdes.c."+id+".")).forEach(k=>localStorage.removeItem(k));
-  localStorage.removeItem(CLE);sessionStorage.removeItem("qcmdes.jeton");
+  localStorage.removeItem(CLE);localStorage.removeItem("qcmdes.jeton");
 }
-addEventListener("storage",e=>{if(e.key===CLE||e.key===null)location.reload();else if(compte&&e.newValue&&e.key===base()+"etat")C.surChange?.()});
+addEventListener("storage",e=>{if(e.key===CLE||e.key===null)location.reload();else if(compte&&e.newValue&&e.key===base()+"etat")C.surChange?.();else if(compte&&e.newValue&&e.key==="qcmdes.jeton"&&C.etat==="pause")synchro()});
 const range=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){C.plein=true}};
 
-/* ---------- jeton Google : une heure environ, gardé le temps de l'onglet ---------- */
-const jeton=()=>{const j=litJ(sessionStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j.a:null};
+/* ---------- jeton Google : une heure environ, gardé sur l'appareil pour survivre à la fermeture du site ---------- */
+const jeton=()=>{const j=litJ(localStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j.a:null};
 let gis=null;
 const prepare=()=>gis??=new Promise((ok,ko)=>{
   if(window.google?.accounts?.oauth2)return ok();
@@ -100,13 +100,13 @@ const demande=opt=>prepare().then(()=>new Promise((ok,ko)=>{
 async function api(url,opt={},a=jeton()){
   if(!a)throw err("jeton");
   let r;try{r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:"Bearer "+a}})}catch(e){throw err("reseau")}
-  if(r.status===401){sessionStorage.removeItem("qcmdes.jeton");throw err("jeton")}
+  if(r.status===401){localStorage.removeItem("qcmdes.jeton");throw err("jeton")}
   if(!r.ok)throw err(r.status===404?"absent":"drive","Drive "+r.status);
   return r;
 }
 const qui=async a=>{const u=(await (await api(API+"about?fields="+encodeURIComponent("user(emailAddress,permissionId)"),{},a)).json()).user;
   if(!/^[\w-]+$/.test(u?.permissionId||""))throw err("google");return {id:u.permissionId,mail:u.emailAddress||""}};
-const poseJeton=j=>sessionStorage.setItem("qcmdes.jeton",JSON.stringify(j));
+const poseJeton=j=>localStorage.setItem("qcmdes.jeton",JSON.stringify(j));
 
 /* ---------- synchronisation : lire, fusionner, n'écrire que s'il manque quelque chose ---------- */
 const fichiers=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${NOM}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime)"}))).json()).files||[])
@@ -161,7 +161,7 @@ const db={
     set:async v=>met(structuredClone(v)),delete:async()=>met(null)}}
 };
 const C=window.Compte={
-  pret:!!CLIENT_ID,etat:"",quand:null,plein:false,surEtat:null,surChange:null,
+  etat:"",quand:null,plein:false,surEtat:null,surChange:null,
   db,synchro,prepare,
   get compte(){return compte},get prefixe(){return base()+"k."},get enAttente(){return sale||C.etat!=="ok"},
   reponses:()=>Object.entries(lit().r).map(([k,f])=>rep(k,f)),
@@ -172,7 +172,7 @@ const C=window.Compte={
     const avait=localStorage.getItem("qcmdes.c."+u.id+".etat");
     localStorage.setItem(CLE,JSON.stringify(u));poseJeton({...j,id:u.id});compte=u;etat=brut=null;
     await synchro();
-    if(C.etat!=="ok"){const c=C.etat;compte=null;if(avait===null)efface(u.id);else{localStorage.removeItem(CLE);sessionStorage.removeItem("qcmdes.jeton")}throw err(c)}
+    if(C.etat!=="ok"){const c=C.etat;compte=null;if(avait===null)efface(u.id);else{localStorage.removeItem(CLE);localStorage.removeItem("qcmdes.jeton")}throw err(c)}
     location.reload();
   },
   async reprend(){
