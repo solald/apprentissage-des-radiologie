@@ -156,7 +156,7 @@ const poseJeton=j=>localStorage.setItem("qcmdes.jeton",JSON.stringify(j));
 /* ---------- synchronisation : lire, fusionner, n'écrire que s'il manque quelque chose ---------- */
 const fichiers=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${NOM}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime)"}))).json()).files||[])
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));   /* même ordre sur tous les appareils */
-const prives=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${PRIVE}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime,modifiedTime,md5Checksum)"}))).json()).files||[])
+const prives=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${PRIVE}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime,modifiedTime,md5Checksum,appProperties)"}))).json()).files||[])
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));
 /* la copie d'ici suit le fichier du Drive. Repère « prive » : empreinte attendue, ou « refus:… » si elle ne peut pas être gardée ici.
    lu : empreinte des questions chargées dans cette page ; sur : le Drive a répondu */
@@ -185,7 +185,8 @@ async function envoie(url,methode,meta,s){
 const cree=(nom,s)=>envoie(ENVOI,"POST",{name:nom,parents:["appDataFolder"]},s);
 const visibles=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"drive",q:"trashed=false",orderBy:"createdTime",pageSize:"100",fields:"files(id,name,mimeType,parents,createdTime,modifiedTime,md5Checksum,appProperties)"}))).json()).files||[])
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));
-const jette=async f=>{try{await api(API+"files/"+f.id,{method:"DELETE"})}catch(e){if(e.code!=="absent")throw e}};
+/* à la corbeille : un dossier peut contenir des fichiers que le site ne voit pas. « net » : effacement définitif demandé par l'utilisateur */
+const jette=async(f,net)=>{try{await api(API+"files/"+f.id,net?{method:"DELETE"}:{method:"PATCH",headers:{"Content-Type":"application/json"},body:'{"trashed":true}'})}catch(e){if(e.code!=="absent")throw e}};
 const DOSSIER="application/vnd.google-apps.folder";
 /* prend ce qui a été déposé, rend les résultats. Crée ce qui manque ; en double (deux appareils reliés ensemble), le plus ancien reste */
 async function relie(){
@@ -200,16 +201,17 @@ async function relie(){
   const ecris=(f,s)=>api(ENVOI+"/"+f.id+"?uploadType=media&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:s});
   const recent=(a,b)=>(a?.modifiedTime||"")>(b?.modifiedTime||"");
 
-  /* questions : la version la plus récente l'emporte, importée ici ou déposée */
+  /* questions : ce qui est déposé l'emporte, sauf sur un import plus récent. « depuis » marque une copie venue du dossier, dont la date ne compte pas */
   const [q,...qs]=de(QUESTIONS),tete=qs.reduce((a,b)=>recent(b,a)?b:a,q);
   if(!q){const p=(await prives())[0];await neuf(QUESTIONS,p?await lire(p):"{}")}
   else if(qs.length||tete.md5Checksum!==repere()&&!vu("questions",tete.md5Checksum)){
     const p=(await prives())[0];
     if(p?.md5Checksum!==tete.md5Checksum){
-      if(recent(p,tete))await ecris(q,await lire(p));
+      if(recent(p,tete)&&p.appProperties?.depuis!==p.md5Checksum)await ecris(q,await lire(p));
       else{
         const s=await lire(tete);let bon=true;try{lisPrive(s)}catch(e){bon=false}   /* vide ou en cours d'écriture : on garde les questions d'avant */
-        if(bon)await (p?ecris(p,s):cree(PRIVE,s));
+        const depuis={appProperties:{depuis:tete.md5Checksum}};
+        if(bon)await (p?envoie(ENVOI+"/"+p.id,"PATCH",depuis,s):envoie(ENVOI,"POST",{name:PRIVE,parents:["appDataFolder"],...depuis},s));
         range(base()+"questions",tete.md5Checksum);
       }
     }
@@ -350,7 +352,11 @@ const C=window.Compte={
     /* le dossier visible contient aussi des données : sans l'autorisation il resterait, sans rien dire */
     if(lit().d["reglages/lien"]&&!await autorise()&&lie())throw err("lienSuppr");
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
-    const p=file.then(async()=>{if(jetonEntier()?.l)for(const f of (await visibles()).filter(f=>f.mimeType!==DOSSIER))await jette(f);for(const f of [...await prives(),...await fichiers()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
+    if(lie()&&!jetonEntier()?.l)throw err("lienSuppr");   /* lien créé ailleurs, appris à l'instant */
+    const balaie=async()=>{if(jetonEntier()?.l)for(const f of (await visibles()).filter(f=>f.mimeType!==DOSSIER))await jette(f,true)};
+    const p=file.then(async()=>{await balaie();for(const f of [...await prives(),...await fichiers()])await api(API+"files/"+f.id,{method:"DELETE"});
+      if(jetonEntier()?.l){await new Promise(ok=>setTimeout(ok,2500));await balaie()}   /* un autre appareil finissait peut-être sa synchronisation */
+    });file=p.catch(()=>{});await p;clearTimeout(attente);
     const a=jeton();await efface(compte.id);
     await prepare().then(()=>new Promise(ok=>{setTimeout(ok,3000);google.accounts.oauth2.revoke(a,ok)})).catch(()=>{});
     location.reload();
