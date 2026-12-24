@@ -311,7 +311,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 </main>
 
 <style>
-#quiz{padding-block:16px calc(150px + env(safe-area-inset-bottom,0px))}
+#quiz{padding-block:16px calc(88px + env(safe-area-inset-bottom,0px))}
 .prog{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:0 0 14px}
 .prog s{display:block;height:100%;background:var(--ok);border-radius:7px;transition:width .3s}
 .meta{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;font-weight:700}
@@ -334,7 +334,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 .prop .x .k{color:var(--mute);font-weight:500}
 .prop .x .k b{color:var(--ink);font-weight:700}
 /* correction : affichage compact ; la question garde sa présentation aérée */
-#quiz.corr{padding-block:12px calc(100px + env(safe-area-inset-bottom,0px))}
+#quiz.corr{padding-top:12px}
 #quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}#quiz.corr #qTexte{margin-bottom:12px}
 #quiz.corr .prop{grid-template-columns:32px minmax(0,1fr);align-items:center;gap:5px 12px;line-height:1.4;padding:9px 12px;margin-bottom:10px;min-height:54px}
 #quiz.corr .prop .l{width:32px;height:32px;align-self:start}
