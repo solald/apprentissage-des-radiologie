@@ -9,8 +9,10 @@ assert RACINE not in source.parents and RACINE not in sortie.parents, "Ces fichi
 publique = {(q["m"], q["id"]) for q in json.loads((RACINE / "banque.json").read_text("utf-8"))}
 complete = json.loads(source.read_text("utf-8"))
 prive = [q for q in complete if q["t"] == "Livre" or "RI vasculaire" in q["m"]]
-oubli = [q for q in complete if (q["m"], q["id"]) not in publique and q not in prive]
-assert not oubli, f"{len(oubli)} questions ni publiques ni privées : lancer d'abord maj-banque.py"
+reste = [q for q in complete if (q["m"], q["id"]) not in publique and q not in prive]
+assert all(q["t"] in ("Appro", "RI") for q in reste), "rubrique inconnue : décider si elle est publique ou privée"
+if reste:
+    print(len(reste), "questions publiques pas encore publiées sur le site")
 x = {"v": 1, "type": "prive", "noms": {"RI vasculaire": "Cours avancés", "Livre RI": "Guide RI"}, "banque": prive}
 
 

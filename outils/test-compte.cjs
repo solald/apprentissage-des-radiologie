@@ -38,3 +38,6 @@ const e=applique(vide(),d);a.equal(e.d["faits/M-01-C"].v.actif,true);a.equal(app
 const off={...vide(),d:{"faits/M-01-C":{v:{k:"M|01 C",actif:false,date:"2026-12-01"},t:1}}};a.equal(applique(off,d).d["faits/M-01-C"].v.actif,false);
 a.deepEqual(lis(JSON.stringify(e)).d,e.d);a.notEqual(signature(e),signature(off));
 a.deepEqual(bilan({...vide(),r:{"M|1.1|a":"AC"}}).reponses[0].faux,["A","C"]);console.log("dépôt : ok")}
+/* cours exclu d'un groupe : ne revient pas */
+{const a=require("assert"),{applique,vide}=require("../compte.js");const e={...vide(),d:{"base/hors-M-01-C":{v:{t:"hors",k:"M|01 C",on:true},t:1}}},x={cours:[{k:"M|01 C",date:"2026-12-01"}]};
+a.equal(applique(e,x),null);e.d["base/hors-M-01-C"].v.on=false;a.ok(applique(e,x));console.log("exclus : ok")}
