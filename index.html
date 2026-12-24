@@ -449,6 +449,7 @@ select{-webkit-appearance:none;appearance:none}
 #accueil #versSuivi+#stats{margin-top:22px}#accueil #stats+.cta{margin-top:20px}#accueil .cta .btn{min-height:68px;font-size:19px}
 }
 #accueil #semaine.fait{margin:20px 0 16px}
+#accueil #hebdo{margin-top:22px;border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}#accueil #hebdo::after{color:var(--acc)}
 .rtFini{margin:0;color:var(--mute);font-weight:600;font-size:15px}.rtFini::before{content:"✓ ";color:var(--ok);font-weight:800}
 #accueil #retenir{margin-top:22px}#retenir h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#retenir h3 small{font:600 14px var(--fb);color:var(--mute);letter-spacing:0}
 .fiche{border:2px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:0 4px 0 var(--line);padding:14px}
@@ -961,8 +962,8 @@ function rendCompte(){
   if(s==="pause")Compte.prepare().catch(()=>{});
 }
 Compte.surEtat=rendCompte;
-const rendLien=()=>{$("pBtn").hidden=LIE;$("lBtn").textContent=LIE?"Couper le lien avec Claude":"Relier à Claude";
-  $("lTxt").textContent=LIE&&Compte.lienKo?"Relié, mais le dernier échange avec ton Drive a échoué. Nouvel essai à la prochaine synchronisation.":LIE?"Relié : cours vus, QCM de la semaine et questions arrivent par le dossier ADR de ton Drive, tes résultats y sont déposés.":"Relié, le site échange tes cours vus, tes QCM et tes résultats avec Claude par un dossier ADR de ton Drive."};
+const rendLien=()=>{$("pBtn").hidden=LIE;$("lBtn").textContent=LIE?"Couper le lien avec mon Drive":"Relier à mon Drive";
+  $("lTxt").textContent=LIE&&Compte.lienKo?"Relié, mais le dernier échange avec ton Drive a échoué. Nouvel essai à la prochaine synchronisation.":LIE?"Relié : cours vus, QCM de la semaine et questions arrivent par le dossier ADR de ton Drive, tes résultats y sont déposés.":"Relié, le site échange tes cours vus, tes QCM et tes résultats avec ton ordinateur par un dossier ADR de ton Drive."};
 $("lBtn").onclick=async()=>{const on=!Compte.lie;$("lBtn").disabled=true;try{await Compte.relie(on);await litDb();rendLien()}catch(x){rendLien();$("lTxt").textContent=dit(x)}$("lBtn").disabled=false};
 $("pBtn").onclick=async()=>{if(Compte.jetonValable){$("pFich").click();return}
   try{await Compte.reprend();$("pTxt").textContent="Connexion renouvelée. Touche à nouveau le bouton pour choisir le fichier."}catch(x){$("pTxt").textContent=dit(x)}};
