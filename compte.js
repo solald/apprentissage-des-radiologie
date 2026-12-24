@@ -151,7 +151,7 @@ async function amene(){
     }
   }
   sur=true;
-  if(lu!==(f?m:null)&&!repere()?.startsWith("refus:"))C.surPrive?.();
+  if(lu!==(f?m:null)&&!repere()?.startsWith("refus:")){if(m)sessionStorage.setItem("qcmdes.essai",m);C.surPrive?.()}
 }
 async function cree(nom,s){
   const lim="qcmdes"+Math.random().toString(36).slice(2);
@@ -227,7 +227,12 @@ const C=window.Compte={
   },
   surPrive:null,
   /* questions personnelles gardées ici, ou null */
-  async prive(){try{const r=await copie();lu=r?.headers.get("x-md5")??null;return r?lisPrive(await r.text()):null}catch(e){return null}},
+  async prive(){
+    const essai=sessionStorage.getItem("qcmdes.essai"),r=await copie();sessionStorage.removeItem("qcmdes.essai");
+    if(r)try{const x=lisPrive(await r.text());lu=r.headers.get("x-md5");return x}catch(e){await oublie()}   /* copie abîmée : retéléchargée */
+    if(essai)range(base()+"prive","refus:"+essai);   /* rechargé pour elle et toujours absente : ne pas tourner en rond */
+    return null;
+  },
   /* attendPrive : ces questions arrivent, la page ne les a pas encore. doutePrive : une question inconnue n'est pas forcément retirée de la banque */
   get attendPrive(){const m=compte&&repere();return !!m&&!m.startsWith("refus:")&&m!==lu},
   get doutePrive(){return !sur||!!compte&&repere()!==lu},
