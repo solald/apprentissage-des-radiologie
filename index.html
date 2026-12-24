@@ -64,6 +64,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 #installer{margin-top:14px;padding:0 16px;border:2px solid var(--line);border-radius:14px;font-size:15px}#installer summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:700;cursor:pointer;list-style:none}#installer summary::-webkit-details-marker{display:none}
 #installer summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px 12px;flex:none}#installer[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 #installer p{margin:0 0 12px}#installer svg{width:20px;height:20px;vertical-align:-4px}
+a#cafe{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;min-height:44px;padding:0 18px;margin:22px auto 6px;font-size:15px;border-radius:14px;background:#fd0;color:#000;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #c9ae00}#cafe:active{transform:translateY(3px);box-shadow:0 1px 0 #c9ae00}#cafe svg{width:22px;height:22px}
 /* inutile sur ordinateur, ou une fois le site ouvert depuis l'écran d'accueil */
 @media (hover:hover) and (pointer:fine),(display-mode:standalone){#installer{display:none}}
 /* ordinateur : les étapes côte à côte */
@@ -294,7 +295,8 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
   <p class="leg" id="cMsg" role="status"></p>
   <p class="leg">Ta progression est enregistrée sur ton propre Google Drive. Le site n'y voit aucun autre fichier, et personne d'autre ne reçoit tes réponses. <a href="confidentialite.html">Confidentialité</a></p>
   <button class="lnk" id="sansCompte" disabled>M'entraîner sans compte, sans rien enregistrer</button>
-  <details id="installer"><summary>Mettre le site sur ton écran d'accueil</summary><p><b>iPhone, avec Safari :</b> touche ••• si tu le vois, puis Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500V21h13V10.500H17"/></svg>, puis « Sur l'écran d'accueil ».</p><p><b>Android, avec Chrome :</b> touche le menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></details>
+  <details id="installer"><summary>Installer en app web</summary><p><b>iPhone, avec Safari :</b> touche ••• si tu le vois, puis Partager <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.500L12 3l4 3.500M7 10.500H5.500V21h13V10.500H17"/></svg>, puis « Sur l'écran d'accueil ».</p><p><b>Android, avec Chrome :</b> touche le menu ⋮, puis « Ajouter à l'écran d'accueil ».</p></details>
+  <a id="cafe" href="https://buymeacoffee.com/adradr" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8.500 3v2.500M13 3v2.500"/></svg>Buy me a coffee</a>
 </main>
 <main id="choix" class="wrap" hidden>
   <h2>Choisir les cours</h2>
@@ -472,6 +474,11 @@ select{-webkit-appearance:none;appearance:none}
 @media (max-width:640px){
 #accueil:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100vh - 61px - env(safe-area-inset-top,0px));min-height:calc(100dvh - 61px - env(safe-area-inset-top,0px))}
 #accueil:not([hidden]){justify-content:center}
+/* question courte : les propositions s'étirent jusqu'à la barre du bas au lieu de laisser un vide */
+#quiz:not([hidden],.corr){display:flex;flex-direction:column;min-height:calc(100vh - 61px - env(safe-area-inset-top,0px));min-height:calc(100dvh - 61px - env(safe-area-inset-top,0px))}
+#quiz:not(.corr)>*{flex:none}
+#quiz:not(.corr)>.outils{margin-top:0}
+#quiz:not(.corr)>#props{flex:1 0 auto;display:flex;flex-direction:column}#quiz:not(.corr) .prop{flex:1 0 auto;align-items:center}
 #accueil>*{flex:none}
 #accueil #statsBody .carte:last-child{margin-bottom:0}
 #accueil #semaine:not(.fait),#accueil #ctaBox{flex:3 0 auto;min-height:136px;max-height:300px}
@@ -594,7 +601,7 @@ async function charge(){
   {const nt={};B.forEach(q=>{const t=typeQ(q);nt[t]=(nt[t]||0)+1});if(!nt[P.typ])P.typ="";
   document.querySelectorAll(".typSel").forEach(s=>s.innerHTML=`<option value="">Tous les types de questions</option>`+TYPES.filter(t=>nt[t]).map(t=>`<option value="${esc(t)}">${esc(t)} (${nt[t]})</option>`).join(""))}
   document.querySelectorAll(".appSeg").forEach(x=>x.hidden=!B.some(q=>q.a));
-  $("reviser").append($("secMats"));if(CO)$("compteBloc").after($("installer"));
+  $("reviser").append($("secMats"));if(CO)$("compteBloc").after($("installer"),$("cafe"));
   if(innerHeight>screen.height*.93)$("installer").remove();   /* ouvert comme appli : iOS n'annonce pas « standalone » sans manifeste, mais la page y prend tout l'écran */
   if(!CO){$("sansCompte").disabled=false;return}
   $("titre").textContent="Mes révisions";$("titre").classList.add("vh");
