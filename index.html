@@ -41,7 +41,7 @@ header.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
 #brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:6px 8px 6px 0;min-height:48px;border-radius:12px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--ink)}
 #brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 2px 0 var(--accD)}
-#brand span{font-size:clamp(10.5px,calc((100vw - 190px)/12.2),18px);line-height:1.15;text-align:left;white-space:nowrap}
+#brand span{font-size:clamp(9px,calc((100vw - 192px)/13.5),18px);line-height:1.15;text-align:left;white-space:nowrap}
 #home{display:flex;align-items:center;gap:6px;background:var(--soft);border:0;border-radius:999px;padding:0 16px;min-height:44px;font-weight:700;font-size:14px;color:var(--ink)}
 #brand{margin-right:auto}
 #profilBtn{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--ink)}
@@ -192,6 +192,7 @@ sel.addEventListener("change",()=>{pose(sel.value);try{localStorage.setItem("qcm
   <section class="sec" id="versSuivi" role="button" tabindex="0" aria-label="Voir mon évolution par matière" hidden><h3>Mon évolution <span aria-hidden="true">›</span></h3><div id="evol" hidden><div id="evCourbe"></div></div></section>
   <section class="sec" id="stats" hidden><h3>Pour progresser</h3><button type="button" id="progInfo" aria-label="Comment ces cours sont choisis" aria-expanded="false" aria-controls="progAide" hidden>i</button><p id="progAide" hidden>Le cours où ta note moyenne est la plus basse, d'après tes réponses des jours précédents (au moins 2 questions par cours). Touche un cours pour 5 QCM : tes questions ratées d'abord, puis des nouvelles. Une fois la série finie, le cours suivant prend sa place jusqu'au lendemain.</p><div id="statsBody"></div></section>
   <button class="carte" id="retenir" hidden><div><b>À retenir aujourd'hui</b><span id="rtN"></span></div></button>
+  <button class="carte" id="hebdo" hidden><div><b>QCM de la semaine</b><span id="hebdoN"></span></div></button>
   <button class="carte" id="semaine" hidden><div><b id="semTitre">Série du jour</b></div></button>
   <div class="cta" id="ctaBox"><button class="btn" id="go">M'entraîner</button><button id="infoBtn" type="button" aria-label="Nombre de QCM par entraînement et comment ils sont choisis" aria-expanded="false" aria-controls="infoBulle">i</button><div id="infoBulle" role="group" aria-label="Réglage de l'entraînement" hidden><b>QCM par entraînement</b><div class="seg" id="parSerie" role="group" aria-label="Nombre de QCM par entraînement"></div><b>Comment sont choisis les <span id="ibN">10</span> QCM</b><ul><li><span id="ibR">6</span> sur les cours faits ces 14 derniers jours (à défaut, les 3 derniers)</li><li><span id="ibE">2</span> <span id="ibQ">questions déjà ratées</span>, hors questions répondues aujourd'hui</li><li><span id="ibA">2</span> sur le reste de ta base</li></ul><p>S'il en manque, les autres cours complètent. Dans chaque cours, les questions jamais vues passent d'abord. La série commence par les bases.</p></div></div>
   <button class="btn ghost" id="choisir">Choisir mes questions</button>
@@ -275,7 +276,8 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
     <p id="cMail"></p><p class="leg" id="cEtat" role="status"></p>
     <button class="btn ghost" id="cSync">Synchroniser maintenant</button>
     <button class="btn ghost" id="cSort">Se déconnecter</button>
-    <div id="priveBloc" hidden><p class="leg" id="pTxt" role="status"></p><button class="btn ghost" id="pBtn">Mettre à jour mes questions</button><input type="file" id="pFich" accept=".json,application/json" aria-label="Fichier de questions personnelles" hidden></div>
+    <div id="priveBloc" hidden><p class="leg" id="pTxt" role="status"></p><button class="btn ghost" id="pBtn">Mettre à jour mes questions</button><input type="file" id="pFich" accept=".json,application/json" aria-label="Fichier de questions personnelles" hidden>
+    <p class="leg" id="lTxt" role="status"></p><button class="btn ghost" id="lBtn"></button></div>
     <button class="lnk" id="cSuppr">Supprimer ma progression</button>
     <a class="lnk" href="confidentialite.html">Confidentialité</a>
   </section>
@@ -616,13 +618,19 @@ async function litDb(){
   const lis=async n=>(await db.collection(n).get()).docs,rg=Object.fromEntries((await lis("reglages")).map(d=>[d.id,d.data()]));
   FDB={};(await lis("faits")).forEach(d=>{const x=d.data();FDB[x.k]=x});
   F={};(await lis("drapeaux")).forEach(d=>{const x=d.data();F[x.m+"|"+x.id]=1});
-  REC=rg.recue||null;BASE={g:[],m:[],hors:[]};(await lis("base")).forEach(d=>{const x=d.data();if(x.on)BASE[x.t].push(x.k)});PLAN={rythme:"jour",n:10,...rg.plan};
+  SEM=rg.semaine||null;LIE=Compte.lie;REC=rg.recue||null;BASE={g:[],m:[],hors:[]};(await lis("base")).forEach(d=>{const x=d.data();if(x.on)BASE[x.t].push(x.k)});PLAN={rythme:"jour",n:10,...rg.plan};
   await rtSync();
 }
 Compte.surChange=async()=>{if(!CO||!B.length)return;   /* banque pas encore chargée : charge() relira tout */
   await litDb();if(S.vue==="accueil")accueil();if(S.vue==="profil")rendProfil();if(S.vue==="progression"){stats();courbes()}};
 const idDoc=k=>k.replace(/[^A-Za-z0-9]+/g,"-");
 /* série reçue : une par jour ou par semaine selon le plan, composée une fois l'historique lu */
+/* QCM de la semaine déposé par l'assistant : affiché dix jours, tant qu'il reste des questions sans réponse */
+let SEM=null,LIE=false;
+function resteHebdo(){
+  if(!SEM||Date.now()-SEM.le>864e6)return [];
+  const f=new Set(Object.values(hist).filter(x=>+tps(x)>=SEM.le).map(x=>x.m+"|"+x.id));return SEM.ids.filter(k=>IDX[k]&&!f.has(k));
+}
 let REC=null,PRET=false,RECHARGE=false;
 const BORNES=()=>PLAN.rythme==="semaine"?{min:10,max:100,pas:10,def:30}:{min:5,max:30,pas:5,def:10};
 const nbRecue=()=>{const b=BORNES();return PLAN.n>=b.min&&PLAN.n<=b.max&&PLAN.n%b.pas===0?PLAN.n:b.def};
@@ -646,6 +654,7 @@ function serieRecue(){
   return ids;
 }
 function majSemaine(){
+  {const r=resteHebdo(),n=r.length&&SEM.ids.filter(k=>IDX[k]).length;$("hebdo").hidden=!r.length;$("hebdoN").textContent=r.length<n?`${n-r.length} faite${n-r.length>1?"s":""} sur ${n}`:`${n} questions`}
   const ids=serieRecue(),rep=repPeriode(),n=ids.length,faites=ids.filter(k=>rep[k]).length,finie=n>0&&faites===n,fait=finie,b=$("semaine");
   b.hidden=!n;b.disabled=fait;b.classList.toggle("fait",fait);b.classList.toggle("main",!fait);$("ctaBox").hidden=n>0&&!fait;
   $("semTitre").textContent=`Série ${PLAN.rythme==="semaine"?"de la semaine":"du jour"}${fait?" terminée":""}`;
@@ -900,6 +909,7 @@ function entraine(){
 const jj=j=>j.slice(8,10)+"/"+j.slice(5,7);
 const ligneF=(k,date)=>{const x=cours()[k];return `<div class="fl"><label><input type="checkbox" data-f="${esc(k)}"${date!=null?" checked":""} aria-label="Dans ma base : ${esc(court(x.c))}"></label><button data-q="${esc(k)}"><b>${esc(court(x.c))}</b><small>${esc(court(x.m))}${date?" · fait le "+esc(jj(date)):""}</small></button></div>`};
 function rendProfil(){
+  rendLien();
   const f=faits(),l=Object.entries(f).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0]));
   $("faitsTitre").textContent=`${l.length} cours dans ma base`;$("faitsListe").innerHTML=l.map(([k,d])=>ligneF(k,d)).join("");
   const tous=Object.values(cours()),dans=x=>x.k in f;
@@ -935,7 +945,7 @@ $("groupes").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("profil").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;stats();demarre(pioche([b.dataset.q],10,new Set()),"entrainement","libre")});
 $("profilBtn").onclick=()=>montre(CO?"profil":"connexion");
 /* ---------- compte ---------- */
-const DIT={copie:"Tes questions sont dans ton Drive, mais ce navigateur refuse de les garder ici. Essaie hors navigation privée.",prive:"Ce fichier n'est pas un fichier de questions valable. Rien n'a été changé.",ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
+const DIT={lien:"Le lien demande l'autorisation de créer des fichiers dans ton Drive. Rien n'a été changé.",copie:"Tes questions sont dans ton Drive, mais ce navigateur refuse de les garder ici. Essaie hors navigation privée.",prive:"Ce fichier n'est pas un fichier de questions valable. Rien n'a été changé.",ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
   reseau:"Pas de connexion à Google. Vérifie internet, puis réessaie.",autre:"Ce n'est pas le même compte Google. Déconnecte-toi d'abord pour en changer.",illisible:"Ta sauvegarde en ligne est illisible. Rien n'a été écrasé ; signale-le par mail.",jeton:"Google demande de te reconnecter.",pause:"Google demande de te reconnecter."};
 const dit=e=>DIT[e?.code]||"Google n'a pas répondu comme prévu. Réessaie dans un instant.";
 if(!CO){$("profilBtn").setAttribute("aria-label","Se connecter");$("profilBtn").title="Se connecter";$("profilBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>';$("drap").hidden=true}
@@ -951,13 +961,16 @@ function rendCompte(){
   if(s==="pause")Compte.prepare().catch(()=>{});
 }
 Compte.surEtat=rendCompte;
+const rendLien=()=>{$("pBtn").hidden=LIE;$("lBtn").textContent=LIE?"Couper le lien avec Claude":"Relier à Claude";
+  $("lTxt").textContent=LIE?"Relié : cours vus, QCM de la semaine et questions arrivent par le dossier ADR de ton Drive, tes résultats y sont déposés.":"Relié, le site échange tes cours vus, tes QCM et tes résultats avec Claude par un dossier ADR de ton Drive."};
+$("lBtn").onclick=async()=>{const on=!Compte.lie;$("lBtn").disabled=true;try{await Compte.relie(on);await litDb();rendLien()}catch(x){rendLien();$("lTxt").textContent=dit(x)}$("lBtn").disabled=false};
 $("pBtn").onclick=async()=>{if(Compte.jetonValable){$("pFich").click();return}
   try{await Compte.reprend();$("pTxt").textContent="Connexion renouvelée. Touche à nouveau le bouton pour choisir le fichier."}catch(x){$("pTxt").textContent=dit(x)}};
 $("pFich").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const bs=[$("pBtn"),$("cSort"),$("cSuppr")];bs.forEach(b=>b.disabled=true);$("pTxt").textContent="Envoi vers ton Drive…";
   try{const s=await f.text(),n=await Compte.importe(s);$("pTxt").textContent=n+" questions personnelles enregistrées.";RECHARGE=true;if(["profil","accueil"].includes(S.vue))location.reload()}catch(x){$("pTxt").textContent=dit(x)}bs.forEach(b=>b.disabled=false)};
 /* autorisation expirée : renouvelée au lancement d'une série, une seule tentative par ouverture ; Google exige un clic */
 let renouvele=false;
-document.addEventListener("click",e=>{if(Compte.etat!=="pause"||renouvele||!e.target.closest("#semaine,#go,#reprise,#retenir,.carte[data-k]"))return;renouvele=true;Compte.reprend().then(()=>renouvele=false,()=>{})},true);
+document.addEventListener("click",e=>{if(Compte.etat!=="pause"||renouvele||!e.target.closest("#semaine,#hebdo,#go,#reprise,#retenir,.carte[data-k]"))return;renouvele=true;Compte.reprend().then(()=>renouvele=false,()=>{})},true);
 const reprend=async()=>{try{await Compte.reprend()}catch(e){$("cEtat").textContent=$("syncTxt").textContent=dit(e)}};
 $("syncBtn").onclick=$("cSync").onclick=reprend;
 $("cSort").onclick=async()=>{$("cSort").disabled=true;$("cSort").textContent="Vérification de la sauvegarde…";try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))await Compte.deconnecte(true).catch(()=>{})}$("cSort").disabled=false;$("cSort").textContent="Se déconnecter"};
@@ -1078,6 +1091,7 @@ function majListe(){
 $("mListe").addEventListener("change",majListe);
 $("mTout").onclick=()=>{const a=mVisibles(),on=!a.every(c=>c.checked);a.forEach(c=>c.checked=on);majListe()};
 $("reprise").onclick=()=>{S=ls.get("serie",S);rendQ();montre("quiz")};
+$("hebdo").onclick=()=>{const r=resteHebdo();if(r.length)demarre(r,"entrainement","libre")};
 $("semaine").onclick=()=>{
   const keys=serieRecue(),rep=repPeriode();if(!keys.length)return;
   S={vue:"quiz",serie:keys,i:0,rep:{},valide:{},mode:"entrainement",src:"semaine"};

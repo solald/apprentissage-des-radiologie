@@ -3,6 +3,8 @@
 (()=>{
 const CLIENT_ID="556756424990-rfsleukec5ul2jffiddtkvha7unp439n.apps.googleusercontent.com";   /* identifiant public, pas un secret */
 const SCOPE="https://www.googleapis.com/auth/drive.appdata",NOM="progression.json",PRIVE="prive.json";
+/* lien facultatif avec un assistant : trois fichiers visibles, dans un dossier « ADR » du Drive. Cette autorisation ne donne accès qu'aux fichiers créés par le site */
+const LIEN="https://www.googleapis.com/auth/drive.file",DEPOT="adr-claude.json",QUESTIONS="adr-questions.json",RESULTATS="adr-resultats.json";
 const API="https://www.googleapis.com/drive/v3/",ENVOI="https://www.googleapis.com/upload/drive/v3/files";
 
 /* ---------- données : r = réponses « matière|question|instant » -> lettres ratées ; d = réglages « chemin » -> {v, t} ;
@@ -11,13 +13,16 @@ const vide=()=>({v:1,g:[],r:{},d:{}});
 const objet=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const err=(code,message)=>Object.assign(new Error(message||code),{code});
 const texte=x=>typeof x==="string",textes=x=>Array.isArray(x)&&x.every(texte),nombre=Number.isFinite;
+const jourIso=s=>texte(s)&&/^\d{4}-\d\d-\d\d$/.test(s);
 /* forme attendue de chaque réglage ; ce qui n'y répond pas est écarté à la lecture */
 const FORMES={
   "reglages/plan":v=>["jour","semaine"].includes(v.rythme)&&nombre(v.n)&&(v.serie===undefined||nombre(v.serie)),
   "reglages/retenus":v=>nombre(v.j)&&textes(v.vus)&&(v.rates===undefined||textes(v.rates)),
   "reglages/recue":v=>texte(v.p)&&nombre(v.n)&&textes(v.ids)&&(v.rev===undefined||nombre(v.rev)),
+  "reglages/lien":v=>typeof v.on==="boolean",
+  "reglages/semaine":v=>jourIso(v.semaine)&&texte(v.titre)&&nombre(v.le)&&textes(v.ids)&&v.ids.length>0&&v.ids.length<=100,
   base:v=>["g","m","hors"].includes(v.t)&&texte(v.k)&&typeof v.on==="boolean",
-  faits:v=>texte(v.k)&&typeof v.actif==="boolean"&&/^\d{4}-\d\d-\d\d$/.test(v.date),
+  faits:v=>texte(v.k)&&typeof v.actif==="boolean"&&jourIso(v.date),
   drapeaux:v=>texte(v.m)&&texte(v.id)
 };
 const forme=(k,v)=>{const f=FORMES[k]||/^(base|faits|drapeaux)\/[\w-]+$/.test(k)&&FORMES[k.split("/")[0]];return !!f&&(v===null||objet(v)&&f(v))};
@@ -40,6 +45,24 @@ function lisPrive(s){
   if(new Set(x.banque.map(q=>q.m+"|"+q.id)).size!==x.banque.length)throw err("prive");
   return {v:1,type:"prive",noms:x.noms||{},banque:x.banque,progression:x.progression};
 }
+/* dépôt : cours vus et QCM de la semaine. Un élément mal formé est écarté */
+function lisDepot(s){
+  let x;try{x=JSON.parse(s)}catch(e){throw err("depot")}
+  if(!objet(x)||x.v!==1)throw err("depot");
+  return {cours:(Array.isArray(x.cours)?x.cours:[]).filter(c=>objet(c)&&texte(c.k)&&/^[^|]+\|[^|]+$/.test(c.k)&&jourIso(c.date)),semaine:objet(x.semaine)&&FORMES["reglages/semaine"](x.semaine)?x.semaine:null};
+}
+/* un cours déjà connu n'est pas touché : décoché à la main, il le reste */
+function applique(e,x){
+  const n={...e.d},t=Date.now();let change=false;
+  const met=(k,v)=>{n[k]={v,t:Math.max(t,(n[k]?.t||0)+1)};change=true};
+  for(const c of x.cours){const k="faits/"+c.k.replace(/[^A-Za-z0-9]+/g,"-");if(!(k in n))met(k,{k:c.k,actif:true,date:c.date,src:"projets"})}
+  if(x.semaine&&!((n["reglages/semaine"]?.v?.le||0)>=x.semaine.le)){const {semaine,titre,ids,le}=x.semaine;met("reglages/semaine",{semaine,titre,ids,le})}
+  return change?{...e,d:n}:null;
+}
+const signature=e=>{const k=Object.keys(e.r);return k.length+"-"+k.reduce((a,x)=>Math.max(a,parseInt(x.split("|")[2],36)),0)+"-"+Object.values(e.d).reduce((a,o)=>Math.max(a,o.t),0)};
+const bilan=e=>({v:1,maj:new Date().toISOString(),
+  reponses:Object.entries(e.r).map(([k,f])=>{const [m,id,t]=k.split("|");return {m,id,le:new Date(parseInt(t,36)).toISOString(),faux:f.split("")}}).sort((a,b)=>a.le.localeCompare(b.le)),
+  reglages:Object.fromEntries(Object.entries(e.d).filter(([,o])=>o.v).map(([k,o])=>[k,o.v]))});
 const lisJointe=p=>{try{return lis(JSON.stringify(p))}catch(e){throw err("prive")}};
 const memes=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function choisit(k,a,b){
@@ -65,7 +88,7 @@ const etranger=(a,b)=>a.g.length>0&&b.g.length>0&&!a.g.some(x=>b.g.includes(x));
 /* a contient-il quelque chose que b n'a pas ? */
 const manque=(a,b)=>a.g.some(x=>!b.g.includes(x))||Object.keys(a.r).some(k=>!(k in b.r))||Object.entries(a.d).some(([k,o])=>!b.d[k]||!memes(o.v,b.d[k].v)||o.t!==b.d[k].t);
 
-if(typeof module!=="undefined"){module.exports={vide,lis,lisPrive,fusion,manque,etranger};return}
+if(typeof module!=="undefined"){module.exports={vide,lis,lisPrive,lisDepot,applique,signature,bilan,fusion,manque,etranger};return}
 
 /* ---------- appareil ---------- */
 const litJ=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}};
@@ -102,19 +125,20 @@ async function depose(s,md5){
 if(!compte)oublie();
 
 /* ---------- jeton Google : une heure environ, gardé sur l'appareil pour survivre à la fermeture du site ---------- */
-const jeton=()=>{const j=litJ(localStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j.a:null};
+const jetonEntier=()=>{const j=litJ(localStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j:null},jeton=()=>jetonEntier()?.a??null;
+const lie=()=>!!compte&&lit().d["reglages/lien"]?.v?.on===true;
 let gis=null;
 const prepare=()=>gis??=new Promise((ok,ko)=>{
   if(window.google?.accounts?.oauth2)return ok();
   const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
   s.onload=()=>ok();s.onerror=()=>{gis=null;s.remove();ko(err("reseau"))};document.head.append(s);
 });
-const demande=opt=>prepare().then(()=>new Promise((ok,ko)=>{
-  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,...opt,
+const demande=({lien,...opt})=>prepare().then(()=>new Promise((ok,ko)=>{
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:lien?SCOPE+" "+LIEN:SCOPE,...opt,
     callback:r=>{
       if(r.error)return ko(err(r.error==="access_denied"?"refus":"google"));
       if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return ko(err("refus"));
-      ok({a:r.access_token,exp:Date.now()+(Number(r.expires_in)-60)*1000});
+      ok({l:google.accounts.oauth2.hasGrantedAllScopes(r,LIEN),a:r.access_token,exp:Date.now()+(Number(r.expires_in)-60)*1000});
     },
     error_callback:e=>ko(err(e?.type==="popup_closed"?"ferme":e?.type==="popup_failed_to_open"?"bloque":"google"))}).requestAccessToken();
 }));
@@ -153,10 +177,40 @@ async function amene(){
   sur=true;
   if(lu!==(f?m:null)&&!repere()?.startsWith("refus:")){if(m)sessionStorage.setItem("qcmdes.essai",m);C.surPrive?.()}
 }
-async function cree(nom,s){
+async function envoie(url,methode,meta,s){
   const lim="qcmdes"+Math.random().toString(36).slice(2);
-  const corps=`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:nom,parents:["appDataFolder"]})}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${s}\r\n--${lim}--`;
-  return (await api(ENVOI+"?uploadType=multipart&fields=id,md5Checksum",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+lim},body:corps})).json();
+  const corps=`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${s}\r\n--${lim}--`;
+  return (await api(url+"?uploadType=multipart&fields=id,md5Checksum",{method:methode,headers:{"Content-Type":"multipart/related; boundary="+lim},body:corps})).json();
+}
+const cree=(nom,s)=>envoie(ENVOI,"POST",{name:nom,parents:["appDataFolder"]},s);
+const visibles=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"drive",q:"trashed=false",orderBy:"createdTime",pageSize:"100",fields:"files(id,name,mimeType,md5Checksum,appProperties)"}))).json()).files||[]);
+const DOSSIER="application/vnd.google-apps.folder";
+/* prend ce qui a été déposé, rend les résultats. Crée ce qui manque */
+async function relie(){
+  if(!lie()||!jetonEntier()?.l)return false;
+  const l=await visibles(),de=n=>l.find(f=>f.name===n);
+  let dossier=l.find(f=>f.mimeType===DOSSIER&&f.name==="ADR")?.id;
+  const neuf=async(nom,s,plus)=>{
+    dossier??=(await (await api(API+"files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"ADR",mimeType:DOSSIER})})).json()).id;
+    return envoie(ENVOI,"POST",{name:nom,parents:[dossier],...plus},s)};
+  const lire=async f=>(await api(API+"files/"+f.id+"?alt=media")).text(),vu=(n,m)=>localStorage.getItem(base()+n)===m;
+  const q=de(QUESTIONS),d=de(DEPOT);let change=false;
+  if(!q){const p=(await prives())[0];await neuf(QUESTIONS,p?await lire(p):"{}")}
+  else if(q.md5Checksum!==repere()&&!vu("questions",q.md5Checksum)){
+    const s=await lire(q);let bon=true;try{lisPrive(s)}catch(e){bon=false}   /* vide ou en cours d'écriture : on garde les questions d'avant */
+    if(bon){const p=await prives();if(p[0]?.md5Checksum!==q.md5Checksum)await (p.length?api(ENVOI+"/"+p[0].id+"?uploadType=media&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:s}):cree(PRIVE,s))}
+    range(base()+"questions",q.md5Checksum);
+  }
+  if(!d)await neuf(DEPOT,'{"v":1,"cours":[],"semaine":null}');
+  else if(!vu("depot",d.md5Checksum)){
+    let x=null;try{x=lisDepot(await lire(d))}catch(e){if(e.code!=="depot")throw e}
+    const e=x&&applique(lit(),x);if(e){garde(e);sale=change=true;plusTard()}
+    range(base()+"depot",d.md5Checksum);
+  }
+  const r=de(RESULTATS),e=lit(),sig=signature(e),meta={appProperties:{sig}};
+  if(!r)await neuf(RESULTATS,JSON.stringify(bilan(e)),meta);
+  else if(r.appProperties?.sig!==sig)await envoie(ENVOI+"/"+r.id,"PATCH",meta,JSON.stringify(bilan(e)));
+  return change;
 }
 const pose=s=>{C.etat=s;if(s==="ok")C.quand=new Date();C.surEtat?.(s)};
 async function passe(){
@@ -188,8 +242,9 @@ async function passe(){
       for(const f of l.slice(1))await api(API+"files/"+f.id,{method:"DELETE"});   /* deux premières connexions simultanées */
     }
     sale=manque(lit(),e);if(sale)plusTard();
+    let recu=false;try{recu=await relie()}catch(x){if(x.code==="jeton")throw x;console.warn("Lien non synchronisé",x.code||x)}
     try{await amene()}catch(x){if(x.code==="jeton")throw x;console.warn("Questions personnelles non chargées",x.code||x)}   /* n'empêche jamais la sauvegarde des réponses */
-    pose("ok");if(neuf)C.surChange?.();
+    pose("ok");if(neuf||recu)C.surChange?.();
   }catch(x){pose(x.code==="jeton"?"pause":x.code==="reseau"?"reseau":x.code==="illisible"?"illisible":"erreur");if(!x.code)console.error(x)}
 }
 let file=Promise.resolve(),attente=0,sale=false,envoye=false;
@@ -221,7 +276,7 @@ const C=window.Compte={
     location.reload();
   },
   async reprend(){
-    if(!jeton()){const j=await demande({prompt:"",login_hint:compte.mail}),u=await qui(j.a);if(u.id!==compte.id)throw err("autre");poseJeton({...j,id:u.id})}
+    if(!jeton()){const j=await demande({prompt:"",login_hint:compte.mail,lien:lie()}),u=await qui(j.a);if(u.id!==compte.id)throw err("autre");poseJeton({...j,id:u.id})}
     if(repere()?.startsWith("refus:"))localStorage.removeItem(base()+"prive");   /* demande explicite : nouvel essai */
     await synchro();
   },
@@ -237,6 +292,13 @@ const C=window.Compte={
   get attendPrive(){const m=compte&&repere();return !!m&&!m.startsWith("refus:")&&m!==lu},
   get doutePrive(){return !sur||!!compte&&repere()!==lu},
   get jetonValable(){return !!jeton()},
+  get lie(){return lie()},
+  /* lien avec l'assistant : à appeler depuis un clic. Le couper laisse les fichiers dans le Drive */
+  async relie(on){
+    if(on&&!jetonEntier()?.l){const j=await demande({login_hint:compte.mail,lien:true}),u=await qui(j.a);if(u.id!==compte.id)throw err("autre");poseJeton({...j,id:u.id});if(!j.l)throw err("lien")}
+    ecrit(e=>{e.d["reglages/lien"]={v:{on},t:Math.max(Date.now(),(e.d["reglages/lien"]?.t||0)+1)}});await synchro();
+    if(C.etat!=="ok")throw err(C.etat);
+  },
   /* remplace les questions personnelles ; les réponses jointes s'ajoutent, sans rien effacer. À appeler depuis un clic */
   async importe(s){
     const x=lisPrive(s),p=x.progression===undefined?null:lisJointe(x.progression);delete x.progression;
@@ -260,7 +322,7 @@ const C=window.Compte={
     if(C.enAttente&&!force)throw err("attente");await efface(compte.id);location.reload()},
   async supprime(){
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
-    const p=file.then(async()=>{for(const f of [...await prives(),...await fichiers()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
+    const p=file.then(async()=>{if(jetonEntier()?.l)for(const f of (await visibles()).filter(f=>f.mimeType!==DOSSIER))await api(API+"files/"+f.id,{method:"DELETE"});for(const f of [...await prives(),...await fichiers()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
     const a=jeton();await efface(compte.id);
     await prepare().then(()=>new Promise(ok=>{setTimeout(ok,3000);google.accounts.oauth2.revoke(a,ok)})).catch(()=>{});
     location.reload();

@@ -30,3 +30,11 @@ assert.deepEqual(lis(""),vide());
 for(const t of ["{","[]","null",'{"v":2,"r":{},"d":{}}','{"v":1}'])assert.throws(()=>lis(t),e=>e.code==="illisible");
 assert.deepEqual(lis('{"v":1,"r":{"M|1|a":"AB","x":"A","M|1|b":"<b>"},"d":{"autre/x":{"v":{},"t":1},"faits/x":{"v":{"k":"c","actif":true,"date":"2026-12-24"},"t":1},"faits/y":{"v":3,"t":1}}}'),E({"M|1|a":"AB"},{"faits/x":{v:{k:"c",actif:true,date:"2026-12-24"},t:1}}));
 console.log("compte : ok");
+/* dépôt de l'assistant */
+{const a=require("assert"),{lisDepot,applique,signature,bilan,lis,vide}=require("../compte.js");
+const d=lisDepot(JSON.stringify({v:1,cours:[{k:"M|01 C",date:"2026-12-01"},{k:"sans barre",date:"2026-12-01"},{k:"M|02 D",date:"hier"}],semaine:{semaine:"2026-12-21",titre:"t",ids:["M|1.1"],le:5}}));
+a.equal(d.cours.length,1);a.throws(()=>lisDepot('{"v":1,'));a.equal(lisDepot('{"v":1,"semaine":{"ids":[]}}').semaine,null);
+const e=applique(vide(),d);a.equal(e.d["faits/M-01-C"].v.actif,true);a.equal(applique(e,d),null);
+const off={...vide(),d:{"faits/M-01-C":{v:{k:"M|01 C",actif:false,date:"2026-12-01"},t:1}}};a.equal(applique(off,d).d["faits/M-01-C"].v.actif,false);
+a.deepEqual(lis(JSON.stringify(e)).d,e.d);a.notEqual(signature(e),signature(off));
+a.deepEqual(bilan({...vide(),r:{"M|1.1|a":"AC"}}).reponses[0].faux,["A","C"]);console.log("dépôt : ok")}
