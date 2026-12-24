@@ -643,11 +643,11 @@ function repPeriode(){
 }
 function serieRecue(){
   const p=(PLAN.rythme==="semaine"?"semaine ":"jour ")+isoJour(periode()),n=nbRecue();
-  const la=REC&&REC.p===p&&REC.n===n?REC.ids.filter(k=>IDX[k]):null;
+  const rep=repPeriode(),f=faits(),la=REC&&REC.p===p&&REC.n===n?REC.ids.filter(k=>IDX[k]&&(rep[k]||dansBase(k,f))):null;   /* cours retiré de la base : ses questions sans réponse sont remplacées */
   if(la&&(la.length>=n||!PRET||Compte.doutePrive&&la.length<REC.ids.length))return la;   /* des QCM retirés de la banque depuis : on complète */
   if(!PRET||Compte.attendPrive)return [];   /* questions personnelles en route : ne pas composer sans elles */
   stats();
-  const rep=repPeriode(),deja=la||(REC&&REC.p===p?REC.ids.filter(k=>IDX[k]&&rep[k]):[]);
+  const deja=la||(REC&&REC.p===p?REC.ids.filter(k=>IDX[k]&&rep[k]):[]);
   const debut=deja.slice(0,n),ids=[...debut,...compose(n-debut.length,new Set([...debut,...Object.keys(rep)]))];
   if(!ids.length||la&&ids.length<=la.length)return la||[];
   REC={p,n,ids,rev:la?(REC.rev||0)+1:0};   /* rev : série complétée, elle remplace la première */
@@ -879,6 +879,7 @@ async function poseFait(k,actif,date,src){
   const x={k,actif,date:date||iso(),src};FDB[k]=x;
   if(db)try{await db.doc("faits/"+idDoc(k)).set(x)}catch(e){}
 }
+const dansBase=(k,f)=>IDX[k].m+"|"+IDX[k].c in f;
 function periode(){const d=new Date();d.setHours(0,0,0,0);if(PLAN.rythme==="semaine")d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
 /* dans des cours : jamais vues d'abord, bases en tête, un cours après l'autre */
 let QCS=null;const QC=()=>QCS??=(()=>{const o={};B.forEach(q=>{if(!q.a)(o[q.m+"|"+q.c]??=[]).push(q)});return o})();
@@ -891,12 +892,12 @@ function pioche(clesCours,nb,pris){
 const parSerie=()=>[5,10,20].includes(PLAN.serie)?PLAN.serie:PLAN.serie>20?20:10;
 function majBulle(){const n=parSerie();$("parSerie").innerHTML=[5,10,20].map(v=>`<button type="button" data-n="${v}" aria-pressed="${v===n}">${v} QCM</button>`).join("");$("ibN").textContent=n;$("ibR").textContent=.6*n;$("ibE").textContent=$("ibA").textContent=.2*n;$("ibQ").textContent=n>5?"questions déjà ratées":"question déjà ratée"}
 function compose(nb,pris){
-  const f=Object.entries(faits()).sort((a,b)=>b[1].localeCompare(a[1]));if(!f.length||nb<1)return [];
+  const base=faits(),f=Object.entries(base).sort((a,b)=>b[1].localeCompare(a[1]));if(!f.length||nb<1)return [];
   const lim=new Date();lim.setDate(lim.getDate()-14);
   let recents=f.filter(([k,j])=>j>=isoJour(lim)).map(x=>x[0]);if(!recents.length)recents=f.filter(x=>x[1]).slice(0,3).map(x=>x[0]);
   const vieux=melange(f.map(x=>x[0]).filter(k=>!recents.includes(k)));
   const auj=new Set(Object.values(hist).filter(x=>(tps(x)||0)>=new Date().setHours(0,0,0,0)).map(x=>x.m+"|"+x.id));
-  const err=melange(Object.keys(ETAT).filter(k=>ETAT[k]>0&&IDX[k]&&!auj.has(k)&&!pris.has(k))).slice(0,Math.round(.2*nb)),r=[...err];
+  const err=melange(Object.keys(ETAT).filter(k=>ETAT[k]>0&&IDX[k]&&dansBase(k,base)&&!auj.has(k)&&!pris.has(k))).slice(0,Math.round(.2*nb)),r=[...err];
   err.forEach(k=>pris.add(k));
   r.push(...pioche(vieux,Math.round(.2*nb),pris));
   r.push(...pioche(recents,nb-r.length,pris));
