@@ -40,6 +40,7 @@ function lisPrive(s){
   if(new Set(x.banque.map(q=>q.m+"|"+q.id)).size!==x.banque.length)throw err("prive");
   return {v:1,type:"prive",noms:x.noms||{},banque:x.banque,progression:x.progression};
 }
+const lisJointe=p=>{try{return lis(JSON.stringify(p))}catch(e){throw err("prive")}};
 const memes=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function choisit(k,a,b){
   if(a.t<b.t||a.t===b.t&&JSON.stringify(a.v)<JSON.stringify(b.v))[a,b]=[b,a];   /* a : le plus récent */
@@ -133,18 +134,24 @@ const fichiers=async()=>((await (await api(API+"files?"+new URLSearchParams({spa
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));   /* même ordre sur tous les appareils */
 const prives=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${PRIVE}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime,md5Checksum)"}))).json()).files||[])
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));
-/* une fois par ouverture : la copie d'ici suit le fichier du Drive */
-let priveVu=false;
+/* la copie d'ici suit le fichier du Drive. Repère « prive » : empreinte attendue, ou « refus:… » si elle ne peut pas être gardée ici.
+   lu : empreinte des questions chargées dans cette page ; sur : le Drive a répondu */
+let lu=null,sur=true;
+const repere=()=>localStorage.getItem(base()+"prive");
 async function amene(){
-  if(priveVu)return;
-  const f=(await prives())[0],ici=(await copie())?.headers.get("x-md5");
-  if(!f){localStorage.removeItem(base()+"prive");if(ici){await oublie();C.surPrive?.()}}
-  else if(f.md5Checksum!==ici){
-    range(base()+"prive",f.md5Checksum);   /* attendu ici : la série du jour patiente si la copie manque */
-    const s=await (await api(API+"files/"+f.id+"?alt=media")).text();lisPrive(s);
-    if(await depose(s,f.md5Checksum))C.surPrive?.();
+  sur=false;
+  const f=(await prives())[0],m=f?.md5Checksum;
+  if(!f){localStorage.removeItem(base()+"prive");if(await copie())await oublie()}
+  else if(repere()!=="refus:"+m){
+    range(base()+"prive",m);
+    if((await copie())?.headers.get("x-md5")!==m){
+      const s=await (await api(API+"files/"+f.id+"?alt=media")).text();
+      try{lisPrive(s)}catch(e){range(base()+"prive","refus:"+m);throw e}
+      if(!await depose(s,m)){range(base()+"prive","refus:"+m);throw err("copie")}
+    }
   }
-  priveVu=true;
+  sur=true;
+  if(lu!==(f?m:null)&&!repere()?.startsWith("refus:"))C.surPrive?.();
 }
 async function cree(nom,s){
   const lim="qcmdes"+Math.random().toString(36).slice(2);
@@ -215,21 +222,28 @@ const C=window.Compte={
   },
   async reprend(){
     if(!jeton()){const j=await demande({prompt:"",login_hint:compte.mail}),u=await qui(j.a);if(u.id!==compte.id)throw err("autre");poseJeton({...j,id:u.id})}
-    priveVu=false;await synchro();
+    if(repere()?.startsWith("refus:"))localStorage.removeItem(base()+"prive");   /* demande explicite : nouvel essai */
+    await synchro();
   },
   surPrive:null,
   /* questions personnelles gardées ici, ou null */
-  async prive(){try{const r=await copie();return r?lisPrive(await r.text()):null}catch(e){return null}},
-  get manquePrive(){return !!compte&&localStorage.getItem(base()+"prive")!==null},
+  async prive(){try{const r=await copie();lu=r?.headers.get("x-md5")??null;return r?lisPrive(await r.text()):null}catch(e){return null}},
+  /* attendPrive : ces questions arrivent, la page ne les a pas encore. doutePrive : une question inconnue n'est pas forcément retirée de la banque */
+  get attendPrive(){const m=compte&&repere();return !!m&&!m.startsWith("refus:")&&m!==lu},
+  get doutePrive(){return !sur||!!compte&&repere()!==lu},
+  get jetonValable(){return !!jeton()},
   /* remplace les questions personnelles ; les réponses jointes s'ajoutent, sans rien effacer. À appeler depuis un clic */
   async importe(s){
-    const x=lisPrive(s),p=x.progression===undefined?null:lis(JSON.stringify(x.progression));delete x.progression;
+    const x=lisPrive(s),p=x.progression===undefined?null:lisJointe(x.progression);delete x.progression;
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
-    const t=JSON.stringify(x),l=await prives();
-    const f=l.length?await (await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id,md5Checksum",{method:"PATCH",headers:{"Content-Type":"application/json"},body:t})).json():await cree(PRIVE,t);
-    for(const y of l.slice(1))await api(API+"files/"+y.id,{method:"DELETE"});
-    await depose(t,f.md5Checksum);priveVu=true;
+    /* réponses d'abord : si l'envoi s'arrête en route, réimporter complète sans doublon */
     if(p){garde(fusion(lit(),{...p,g:[]}));sale=true;await synchro();if(C.etat!=="ok")throw err(C.etat)}
+    const t=JSON.stringify(x),q=file.then(async()=>{
+      const l=await prives();
+      const f=l.length?await (await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id,md5Checksum",{method:"PATCH",headers:{"Content-Type":"application/json"},body:t})).json():await cree(PRIVE,t);
+      for(const y of l.slice(1))await api(API+"files/"+y.id,{method:"DELETE"});
+      if(!await depose(t,f.md5Checksum)){range(base()+"prive","refus:"+f.md5Checksum);throw err("copie")}
+    });file=q.catch(()=>{});await q;
     return x.banque.length;
   },
   /* pas de révocation ici : retirer l'accès effacerait la sauvegarde du Drive */
@@ -241,7 +255,7 @@ const C=window.Compte={
     if(C.enAttente&&!force)throw err("attente");await efface(compte.id);location.reload()},
   async supprime(){
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
-    const p=file.then(async()=>{for(const f of [...await fichiers(),...await prives()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
+    const p=file.then(async()=>{for(const f of [...await prives(),...await fichiers()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
     const a=jeton();await efface(compte.id);
     await prepare().then(()=>new Promise(ok=>{setTimeout(ok,3000);google.accounts.oauth2.revoke(a,ok)})).catch(()=>{});
     location.reload();

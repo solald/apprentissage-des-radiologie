@@ -38,6 +38,7 @@ if len(sys.argv) > 3:
         d["faits/" + f["id"]] = {"v": f["data"], "t": int(datetime.datetime.strptime(f["data"]["date"], "%Y-%m-%d").timestamp() * 1000)}
     x["progression"] = {"v": 1, "g": [], "r": r, "d": d}
     print(len(r), "réponses,", len(d), "cours faits")
+assert len(json.dumps(x, ensure_ascii=False).encode()) < 5_000_000, "Drive refuse plus de 5 Mo en un envoi"
 sortie.write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")), "utf-8")
 sortie.chmod(0o600)
 print(len(prive), "questions personnelles,", sortie.stat().st_size // 1000, "ko")

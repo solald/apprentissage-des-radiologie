@@ -580,7 +580,7 @@ async function charge(){
   if(CO)$("accueil").hidden=false;else montre("connexion");
   try{B=await (await fetch("banque.json")).json()}catch(e){$("chiffres").textContent=$("cMsg").textContent="La banque n'a pas pu être chargée. Recharge la page.";return}
   B.forEach(q=>IDX[cle(q)]=q);
-  const prive=CO?await Compte.prive():null,attendPrive=!prive&&Compte.manquePrive;
+  const prive=CO?await Compte.prive():null;
   if(prive){ALIAS=prive.noms;prive.banque.forEach(q=>{if(!IDX[cle(q)])B.push(IDX[cle(q)]={...q,prive:true})})}
   if(CO){Compte.surPrive=()=>{RECHARGE=true;if(S.vue==="accueil")location.reload()};
     $("priveBloc").hidden=!prive&&location.hash!=="#prive";$("pTxt").textContent=prive?prive.banque.length+" questions personnelles, visibles de toi seul.":"Ajoute ton fichier de questions personnelles. Il reste dans ton Drive."}
@@ -599,8 +599,7 @@ async function charge(){
   await litDb();montre("accueil");
   /* la série du jour attend la sauvegarde en ligne, pour être la même sur tous les appareils */
   await Promise.race([Compte.synchro(),new Promise(ok=>setTimeout(ok,5000))]);
-  /* questions personnelles attendues mais absentes d'ici : ne pas recomposer la série sans elles */
-  PRET=!attendPrive;if(S.vue==="accueil")accueil();
+  PRET=true;if(S.vue==="accueil")accueil();
 }
 function accueil(){
   $("go").textContent=Object.keys(faits()).length?"M'entraîner":"Choisir mes cours";
@@ -636,8 +635,8 @@ function repPeriode(){
 function serieRecue(){
   const p=(PLAN.rythme==="semaine"?"semaine ":"jour ")+isoJour(periode()),n=nbRecue();
   const la=REC&&REC.p===p&&REC.n===n?REC.ids.filter(k=>IDX[k]):null;
-  if(la&&(la.length>=n||!PRET))return la;   /* des QCM retirés de la banque depuis : on complète */
-  if(!PRET)return [];
+  if(la&&(la.length>=n||!PRET||Compte.doutePrive&&la.length<REC.ids.length))return la;   /* des QCM retirés de la banque depuis : on complète */
+  if(!PRET||Compte.attendPrive)return [];   /* questions personnelles en route : ne pas composer sans elles */
   stats();
   const rep=repPeriode(),deja=la||(REC&&REC.p===p?REC.ids.filter(k=>IDX[k]&&rep[k]):[]);
   const debut=deja.slice(0,n),ids=[...debut,...compose(n-debut.length,new Set([...debut,...Object.keys(rep)]))];
@@ -936,7 +935,7 @@ $("groupes").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("profil").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;stats();demarre(pioche([b.dataset.q],10,new Set()),"entrainement","libre")});
 $("profilBtn").onclick=()=>montre(CO?"profil":"connexion");
 /* ---------- compte ---------- */
-const DIT={prive:"Ce fichier n'est pas un fichier de questions valable. Rien n'a été changé.",ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
+const DIT={copie:"Tes questions sont dans ton Drive, mais ce navigateur refuse de les garder ici. Essaie hors navigation privée.",prive:"Ce fichier n'est pas un fichier de questions valable. Rien n'a été changé.",ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
   reseau:"Pas de connexion à Google. Vérifie internet, puis réessaie.",autre:"Ce n'est pas le même compte Google. Déconnecte-toi d'abord pour en changer.",illisible:"Ta sauvegarde en ligne est illisible. Rien n'a été écrasé ; signale-le par mail.",jeton:"Google demande de te reconnecter.",pause:"Google demande de te reconnecter."};
 const dit=e=>DIT[e?.code]||"Google n'a pas répondu comme prévu. Réessaie dans un instant.";
 if(!CO){$("profilBtn").setAttribute("aria-label","Se connecter");$("profilBtn").title="Se connecter";$("profilBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>';$("drap").hidden=true}
@@ -952,16 +951,17 @@ function rendCompte(){
   if(s==="pause")Compte.prepare().catch(()=>{});
 }
 Compte.surEtat=rendCompte;
-$("pBtn").onclick=()=>$("pFich").click();
-$("pFich").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("pBtn").disabled=true;$("pTxt").textContent="Envoi vers ton Drive…";
-  try{const s=await f.text(),n=await Compte.importe(s);$("pTxt").textContent=n+" questions personnelles enregistrées.";location.reload()}catch(x){$("pTxt").textContent=dit(x);$("pBtn").disabled=false}};
+$("pBtn").onclick=async()=>{if(Compte.jetonValable){$("pFich").click();return}
+  try{await Compte.reprend();$("pTxt").textContent="Connexion renouvelée. Touche à nouveau le bouton pour choisir le fichier."}catch(x){$("pTxt").textContent=dit(x)}};
+$("pFich").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const bs=[$("pBtn"),$("cSort"),$("cSuppr")];bs.forEach(b=>b.disabled=true);$("pTxt").textContent="Envoi vers ton Drive…";
+  try{const s=await f.text(),n=await Compte.importe(s);$("pTxt").textContent=n+" questions personnelles enregistrées.";RECHARGE=true;if(["profil","accueil"].includes(S.vue))location.reload()}catch(x){$("pTxt").textContent=dit(x)}bs.forEach(b=>b.disabled=false)};
 /* autorisation expirée : renouvelée au lancement d'une série, une seule tentative par ouverture ; Google exige un clic */
 let renouvele=false;
 document.addEventListener("click",e=>{if(Compte.etat!=="pause"||renouvele||!e.target.closest("#semaine,#go,#reprise,#retenir,.carte[data-k]"))return;renouvele=true;Compte.reprend().then(()=>renouvele=false,()=>{})},true);
 const reprend=async()=>{try{await Compte.reprend()}catch(e){$("cEtat").textContent=$("syncTxt").textContent=dit(e)}};
 $("syncBtn").onclick=$("cSync").onclick=reprend;
 $("cSort").onclick=async()=>{$("cSort").disabled=true;$("cSort").textContent="Vérification de la sauvegarde…";try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))await Compte.deconnecte(true).catch(()=>{})}$("cSort").disabled=false;$("cSort").textContent="Se déconnecter"};
-$("cSuppr").onclick=async()=>{if(!confirm("Supprimer définitivement toute ta progression"+($("priveBloc").hidden?"":" et tes questions personnelles")+", sur ton Drive et sur cet appareil ?"))return;try{await Compte.supprime()}catch(e){$("cEtat").textContent="Rien n'a été supprimé. "+dit(e)}};
+$("cSuppr").onclick=async()=>{if(!confirm("Supprimer définitivement toute ta progression"+($("priveBloc").hidden?"":" et tes questions personnelles")+", sur ton Drive et sur cet appareil ?"))return;try{await Compte.supprime()}catch(e){$("cEtat").textContent="La suppression n'est pas allée au bout, recommence. "+dit(e)}};
 const bulle=on=>{$("infoBulle").hidden=!on;$("infoBtn").setAttribute("aria-expanded",on)};
 document.addEventListener("click",e=>{if(e.target.closest("#infoBtn"))bulle($("infoBulle").hidden);else if(!e.target.closest("#infoBulle"))bulle(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape")bulle(false)});
