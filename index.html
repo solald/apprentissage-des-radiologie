@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Révisions DES Radiologie</title>
+<title>Apprentissage DES Radiologie</title>
 <meta name="description" content="QCM de radiologie, niveau DES, rangés par matière et par cours, avec la justification de chaque proposition.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11141b" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-title" content="RDR">
-<link rel="apple-touch-icon" href="icon.png?v=2">
-<link rel="icon" href="icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="ADR">
+<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="icon" href="icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ body:has(#connexion:not([hidden])) header.top .wrap,#connexion{max-width:1080px}
 #cEntre{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}#cEntre svg{width:22px;height:22px}
 #profil #groupes{display:grid;grid-template-columns:1fr 1fr}#profil #groupes button{font-size:14px;overflow-wrap:anywhere}#compteBloc{margin-top:18px}#compteBloc .btn{width:100%;margin-bottom:12px}#compteBloc p{margin:0 0 6px;overflow-wrap:anywhere}#compteBloc .lnk{margin-right:18px;display:inline-block}#cMail{font-weight:700}
 </style>
-<header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png?v=2" alt=""><span>Révisions DES Radiologie</span></button><button id="home" hidden>Accueil</button><div id="aff" title="Affichage jour, nuit ou automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><select aria-label="Affichage"><option value="auto">Automatique</option><option value="jour">Jour</option><option value="nuit">Nuit</option></select></div><button id="profilBtn" type="button" aria-label="Réglages et plan de révision" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
+<header class="top"><div class="wrap"><button id="brand" aria-label="Retour à l'accueil"><img src="icon.png?v=3" alt=""><span>Apprentissage DES Radiologie</span></button><button id="home" hidden>Accueil</button><div id="aff" title="Affichage jour, nuit ou automatique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><select aria-label="Affichage"><option value="auto">Automatique</option><option value="jour">Jour</option><option value="nuit">Nuit</option></select></div><button id="profilBtn" type="button" aria-label="Réglages et plan de révision" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37 1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div></header>
 <script>
 {
 /* affichage : choix gardé sur l'appareil ; automatique suit l'appareil */
@@ -275,6 +275,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
     <p id="cMail"></p><p class="leg" id="cEtat" role="status"></p>
     <button class="btn ghost" id="cSync">Synchroniser maintenant</button>
     <button class="btn ghost" id="cSort">Se déconnecter</button>
+    <div id="priveBloc" hidden><p class="leg" id="pTxt" role="status"></p><button class="btn ghost" id="pBtn">Mettre à jour mes questions</button><input type="file" id="pFich" accept=".json,application/json" aria-label="Fichier de questions personnelles" hidden></div>
     <button class="lnk" id="cSuppr">Supprimer ma progression</button>
     <a class="lnk" href="confidentialite.html">Confidentialité</a>
   </section>
@@ -542,8 +543,11 @@ let S={vue:"accueil",serie:[],i:0,rep:{},valide:{},mode:"entrainement",src:"libr
 let P=ls.get("prefs",{sel:[],n:10,mode:"entrainement"});P.niv=P.niv||1;P.typ="";P.app=0; /* approfondissement : seulement à la demande, jamais mémorisé */
 let F={};   /* questions marquées douteuses */
 const cle=q=>q.m+"|"+q.id, Q=k=>IDX[k], today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const court=m=>m.replace(/^\d\d[a-z]{0,2} /,"");
-const NOMS={Appro:"Approfondissement",RI:"Radiologie interventionnelle"},rub=q=>q.t,triRub=(a,b)=>a.localeCompare(b);
+let ALIAS={};   /* noms affichés des matières personnelles */
+const court=m=>{const s=m.replace(/^\d\d[a-z]{0,2} /,"");return Object.hasOwn(ALIAS,s)?ALIAS[s]:s};
+/* questions personnelles : à part, toujours après les cours du DES */
+const LIVRES="Mes livres";
+const NOMS={Appro:"Approfondissement",RI:"Radiologie interventionnelle"},rub=q=>q.prive?LIVRES:q.t,triRub=(a,b)=>(a===LIVRES)-(b===LIVRES)||a.localeCompare(b);
 const PAL=["#ff5a5f","#12a594","#f59e0b","#3b82f6","#8b5cf6","#e5487d","#0ea5e9","#f97316","#14b8a6","#6366f1","#84cc16","#64748b"];
 const grp=m=>/NRI/.test(m)?"10 Neuroradiologie interventionnelle":m;
 let COL={};const col=m=>COL[grp(m)]||"#64748b";
@@ -557,17 +561,18 @@ cerveau:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5
 os:'<g transform="rotate(-45 12 12)" fill="currentColor" stroke="none"><rect x="4.5" y="10.2" width="15" height="3.6" rx="1.8"/><circle cx="4" cy="9.6" r="2.7"/><circle cx="4" cy="14.4" r="2.7"/><circle cx="20" cy="9.6" r="2.7"/><circle cx="20" cy="14.4" r="2.7"/></g>',
 vaisseau:'<path d="M5 22c0-5 2-8 6-10s6-5 6-10" stroke-width="3.2"/><path d="M11 12c3 0 6 1 8 4" stroke-width="2.4"/><path d="M8.5 15.5c-2 0-4-1-5.5-3" stroke-width="2"/>',
 coil:'<path d="M2 20l4-4"/><g transform="rotate(-45 13 11)"><ellipse cx="8" cy="11" rx="2" ry="4.5"/><ellipse cx="11.3" cy="11" rx="2" ry="4.5"/><ellipse cx="14.6" cy="11" rx="2" ry="4.5"/><ellipse cx="17.9" cy="11" rx="2" ry="4.5"/></g>',
+livre:'<path d="M12 6.500C10 4.800 7 4.500 3 4.500V18.500c4 0 7 .3 9 2 2-1.700 5-2 9-2V4.500c-4 0-7 .3-9 2zM12 6.500V20.500"/>',
 aorte:'<path d="M12 2v9c0 2-1 3-3 5l-4 6M12 11c0 2 1 3 3 5l4 6" stroke-width="3"/><path d="M12 6h3.5M12 8.5H8.5" stroke-width="2"/>',
 pigtail:'<path d="M3 21L13 11"/><path d="M13 11c2-2 5-2 6.5-0.5s1.2 4-.8 5.2-4.2.2-4.2-1.8 1.8-3 3.2-2"/>',
 oreille:'<path d="M6 8.500a6.500 6.500 0 1 1 13 0c0 6-6 6-6 10a3.500 3.500 0 1 1-7 0"/><path d="M15 8.500a2.500 2.500 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
 bouclier:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
 sonde:'<circle cx="14" cy="10" r="4.5"/><path d="M3 21l8-8M14 2.5v1.5M14 16v1.5M6.5 10H8M20 10h1.5M19 5l-1 1M9 5l1 1M19 15l-1-1"/>',
 cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'};
-const ico=m=>{const n=/Cardiaque/.test(m)?"coeur":/Thoraci/.test(m)?"poumon":/Digestive/.test(m)?"estomac":/G[ée]nito/.test(m)?"rein":/NRI|Neuroradio/.test(m)?"cerveau":/T[êe]te et Cou/.test(m)?"oreille":/Conso|Musculo/.test(m)?"os":/Embolisation/.test(m)?"coil":/Aorte/.test(m)?"aorte":/veineuse/.test(m)?"vaisseau":/Percut/.test(m)?"sonde":/Infiltr/.test(m)?"cible":/Tronc/.test(m)?"bouclier":"pigtail";return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`};
+const ico=m=>{const n=court(m)!==m.replace(/^\d\d[a-z]{0,2} /,"")?"livre":/Cardiaque/.test(m)?"coeur":/Thoraci/.test(m)?"poumon":/Digestive/.test(m)?"estomac":/G[ée]nito/.test(m)?"rein":/NRI|Neuroradio/.test(m)?"cerveau":/T[êe]te et Cou/.test(m)?"oreille":/Conso|Musculo/.test(m)?"os":/Embolisation/.test(m)?"coil":/Aorte/.test(m)?"aorte":/veineuse/.test(m)?"vaisseau":/Percut/.test(m)?"sonde":/Infiltr/.test(m)?"cible":/Tronc/.test(m)?"bouclier":"pigtail";return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`};
 
 /* sans compte, l'accueil est la présentation du site : on revient plutôt aux matières */
 const parent=()=>S.vue!=="reviser"&&(!CO||S.vue==="matiere"||S.vue==="choix")?"reviser":"accueil";
-function montre(v){if(v==="accueil"&&!CO)v="connexion";S.vue=v;$("retour").textContent=$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil"||v==="connexion";$("profilBtn").hidden=v==="connexion";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
+function montre(v){if(v==="accueil"&&RECHARGE){location.reload();return}if(v==="accueil"&&!CO)v="connexion";S.vue=v;$("retour").textContent=$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil"||v==="connexion";$("profilBtn").hidden=v==="connexion";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
 function sauve(){if(S.serie.length)ls.set("serie",S.fini?null:S)}   /* sans série en mémoire (page rouverte), la série gardée reste en place */
 
 /* ---------- chargement ---------- */
@@ -575,6 +580,10 @@ async function charge(){
   if(CO)$("accueil").hidden=false;else montre("connexion");
   try{B=await (await fetch("banque.json")).json()}catch(e){$("chiffres").textContent=$("cMsg").textContent="La banque n'a pas pu être chargée. Recharge la page.";return}
   B.forEach(q=>IDX[cle(q)]=q);
+  const prive=CO?await Compte.prive():null,attendPrive=!prive&&Compte.manquePrive;
+  if(prive){ALIAS=prive.noms;prive.banque.forEach(q=>{if(!IDX[cle(q)])B.push(IDX[cle(q)]={...q,prive:true})})}
+  if(CO){Compte.surPrive=()=>{RECHARGE=true;if(S.vue==="accueil")location.reload()};
+    $("priveBloc").hidden=!prive&&location.hash!=="#prive";$("pTxt").textContent=prive?prive.banque.length+" questions personnelles, visibles de toi seul.":"Ajoute ton fichier de questions personnelles. Il reste dans ton Drive."}
   $("chiffres").hidden=true;
   const nc=new Set(B.map(q=>q.m+q.c)).size,nm=new Set(B.map(q=>q.m)).size;
   $("bqTotal").textContent=`${B.filter(q=>!q.a).length} questions essentielles, ${B.filter(q=>q.a).length} en réserve · ${nc} cours`+(nm>1?` · ${nm} matières`:"");
@@ -590,7 +599,8 @@ async function charge(){
   await litDb();montre("accueil");
   /* la série du jour attend la sauvegarde en ligne, pour être la même sur tous les appareils */
   await Promise.race([Compte.synchro(),new Promise(ok=>setTimeout(ok,5000))]);
-  PRET=true;if(S.vue==="accueil")accueil();
+  /* questions personnelles attendues mais absentes d'ici : ne pas recomposer la série sans elles */
+  PRET=!attendPrive;if(S.vue==="accueil")accueil();
 }
 function accueil(){
   $("go").textContent=Object.keys(faits()).length?"M'entraîner":"Choisir mes cours";
@@ -614,7 +624,7 @@ Compte.surChange=async()=>{if(!CO||!B.length)return;   /* banque pas encore char
   await litDb();if(S.vue==="accueil")accueil();if(S.vue==="profil")rendProfil();if(S.vue==="progression"){stats();courbes()}};
 const idDoc=k=>k.replace(/[^A-Za-z0-9]+/g,"-");
 /* série reçue : une par jour ou par semaine selon le plan, composée une fois l'historique lu */
-let REC=null,PRET=false;
+let REC=null,PRET=false,RECHARGE=false;
 const BORNES=()=>PLAN.rythme==="semaine"?{min:10,max:100,pas:10,def:30}:{min:5,max:30,pas:5,def:10};
 const nbRecue=()=>{const b=BORNES();return PLAN.n>=b.min&&PLAN.n<=b.max&&PLAN.n%b.pas===0?PLAN.n:b.def};
 /* dernières réponses données depuis le début du jour ou de la semaine */
@@ -926,7 +936,7 @@ $("groupes").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("profil").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;stats();demarre(pioche([b.dataset.q],10,new Set()),"entrainement","libre")});
 $("profilBtn").onclick=()=>montre(CO?"profil":"connexion");
 /* ---------- compte ---------- */
-const DIT={ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
+const DIT={prive:"Ce fichier n'est pas un fichier de questions valable. Rien n'a été changé.",ferme:"Connexion annulée.",refus:"Sans l'autorisation d'enregistrer dans ton Drive, le suivi ne peut pas marcher.",bloque:"Ton navigateur a bloqué la fenêtre de Google. Autorise les fenêtres pour ce site, puis réessaie.",
   reseau:"Pas de connexion à Google. Vérifie internet, puis réessaie.",autre:"Ce n'est pas le même compte Google. Déconnecte-toi d'abord pour en changer.",illisible:"Ta sauvegarde en ligne est illisible. Rien n'a été écrasé ; signale-le par mail.",jeton:"Google demande de te reconnecter.",pause:"Google demande de te reconnecter."};
 const dit=e=>DIT[e?.code]||"Google n'a pas répondu comme prévu. Réessaie dans un instant.";
 if(!CO){$("profilBtn").setAttribute("aria-label","Se connecter");$("profilBtn").title="Se connecter";$("profilBtn").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg>';$("drap").hidden=true}
@@ -942,13 +952,16 @@ function rendCompte(){
   if(s==="pause")Compte.prepare().catch(()=>{});
 }
 Compte.surEtat=rendCompte;
+$("pBtn").onclick=()=>$("pFich").click();
+$("pFich").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("pBtn").disabled=true;$("pTxt").textContent="Envoi vers ton Drive…";
+  try{const s=await f.text(),n=await Compte.importe(s);$("pTxt").textContent=n+" questions personnelles enregistrées.";location.reload()}catch(x){$("pTxt").textContent=dit(x);$("pBtn").disabled=false}};
 /* autorisation expirée : renouvelée au lancement d'une série, une seule tentative par ouverture ; Google exige un clic */
 let renouvele=false;
 document.addEventListener("click",e=>{if(Compte.etat!=="pause"||renouvele||!e.target.closest("#semaine,#go,#reprise,#retenir,.carte[data-k]"))return;renouvele=true;Compte.reprend().then(()=>renouvele=false,()=>{})},true);
 const reprend=async()=>{try{await Compte.reprend()}catch(e){$("cEtat").textContent=$("syncTxt").textContent=dit(e)}};
 $("syncBtn").onclick=$("cSync").onclick=reprend;
 $("cSort").onclick=async()=>{$("cSort").disabled=true;$("cSort").textContent="Vérification de la sauvegarde…";try{await Compte.deconnecte()}catch(e){if(confirm("Tes dernières réponses ne sont pas encore sauvegardées en ligne et seront perdues. Se déconnecter quand même ?"))await Compte.deconnecte(true).catch(()=>{})}$("cSort").disabled=false;$("cSort").textContent="Se déconnecter"};
-$("cSuppr").onclick=async()=>{if(!confirm("Supprimer définitivement toute ta progression, sur ton Drive et sur cet appareil ?"))return;try{await Compte.supprime()}catch(e){$("cEtat").textContent="Rien n'a été supprimé. "+dit(e)}};
+$("cSuppr").onclick=async()=>{if(!confirm("Supprimer définitivement toute ta progression"+($("priveBloc").hidden?"":" et tes questions personnelles")+", sur ton Drive et sur cet appareil ?"))return;try{await Compte.supprime()}catch(e){$("cEtat").textContent="Rien n'a été supprimé. "+dit(e)}};
 const bulle=on=>{$("infoBulle").hidden=!on;$("infoBtn").setAttribute("aria-expanded",on)};
 document.addEventListener("click",e=>{if(e.target.closest("#infoBtn"))bulle($("infoBulle").hidden);else if(!e.target.closest("#infoBulle"))bulle(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape")bulle(false)});
@@ -1012,7 +1025,7 @@ const ouvreChoix=()=>{$("chCours").value="";filtreCours();coche(P.sel);montre("c
 $("go").onclick=ouvreChoix;
 /* liste de cours à réviser : on coche dans la recherche, la liste reste sur l'appareil */
 let LISTE=ls.get("liste",[]),COURS=null;
-const cours=()=>COURS??=(()=>{const cs={};B.forEach(q=>{const k=q.m+"|"+q.c;(cs[k]??={k,t:q.t,m:q.m,c:q.c,n:0}).n++});return cs})();
+const cours=()=>COURS??=(()=>{const cs={};B.forEach(q=>{const k=q.m+"|"+q.c;(cs[k]??={k,t:q.t,prive:q.prive,m:q.m,c:q.c,n:0}).n++});return cs})();
 const ligne=x=>`<label class="trv"><span class="dot" style="--c:${col(x.m)}"></span><div><b>${esc(court(x.c))}</b><small>${esc(court(x.m))}</small></div><input type="checkbox" data-k="${esc(x.k)}"${LISTE.includes(x.k)?" checked":""}></label>`;
 function cherchePartout(){
   const mots=plat($("versChoix").value).split(/\s+/).filter(Boolean),actif=mots.length>0;
@@ -1117,7 +1130,7 @@ $("drap").onclick=()=>{const k=S.serie[S.i],q=Q(k);if(F[k])delete F[k];else F[k]
 function texteSignal(){const q=Q(S.serie[S.i]);return `Question ${q.id} — ${court(q.m)} — ${q.c}\n${q.q}\n\nProblème : ${$("sigTxt").value}`}
 $("sigBtn").onclick=()=>{$("signal").hidden=!$("signal").hidden;
   $("sigAdr").textContent=`Adresse : ${MAIL}`;majMail()};
-function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("RDR — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
+function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("ADR — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
 $("sigTxt").addEventListener("input",majMail);
 $("sigCopy").onclick=async()=>{try{await navigator.clipboard.writeText(texteSignal());$("sigCopy").textContent="Copié"}catch(e){$("sigCopy").textContent="Copie impossible"}};
 

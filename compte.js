@@ -2,7 +2,7 @@
    Aucun serveur. Sans compte, rien n'est enregistré. */
 (()=>{
 const CLIENT_ID="556756424990-rfsleukec5ul2jffiddtkvha7unp439n.apps.googleusercontent.com";   /* identifiant public, pas un secret */
-const SCOPE="https://www.googleapis.com/auth/drive.appdata",NOM="progression.json";
+const SCOPE="https://www.googleapis.com/auth/drive.appdata",NOM="progression.json",PRIVE="prive.json";
 const API="https://www.googleapis.com/drive/v3/",ENVOI="https://www.googleapis.com/upload/drive/v3/files";
 
 /* ---------- données : r = réponses « matière|question|instant » -> lettres ratées ; d = réglages « chemin » -> {v, t} ;
@@ -31,6 +31,15 @@ function lis(s){
   for(const [k,o] of Object.entries(x.d))if(objet(o)&&nombre(o.t)&&forme(k,o.v))e.d[k]={v:o.v,t:o.t};
   return e;
 }
+/* questions personnelles, jamais publiées : un second fichier du même dossier caché. Forme vérifiée en entier, sinon rien n'est pris */
+const question=q=>objet(q)&&["t","m","c","id","q"].every(k=>texte(q[k])&&q[k]&&(k==="q"||!q[k].includes("|")))&&[q.p,q.k].every(x=>textes(x)&&x.length===5)
+  &&Array.isArray(q.v)&&q.v.length===5&&q.v.every(b=>typeof b==="boolean");
+function lisPrive(s){
+  let x;try{x=JSON.parse(s)}catch(e){throw err("prive")}
+  if(!objet(x)||x.v!==1||x.type!=="prive"||!Array.isArray(x.banque)||!x.banque.length||!x.banque.every(question)||!objet(x.noms||{})||!textes(Object.values(x.noms||{})))throw err("prive");
+  if(new Set(x.banque.map(q=>q.m+"|"+q.id)).size!==x.banque.length)throw err("prive");
+  return {v:1,type:"prive",noms:x.noms||{},banque:x.banque,progression:x.progression};
+}
 const memes=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function choisit(k,a,b){
   if(a.t<b.t||a.t===b.t&&JSON.stringify(a.v)<JSON.stringify(b.v))[a,b]=[b,a];   /* a : le plus récent */
@@ -55,7 +64,7 @@ const etranger=(a,b)=>a.g.length>0&&b.g.length>0&&!a.g.some(x=>b.g.includes(x));
 /* a contient-il quelque chose que b n'a pas ? */
 const manque=(a,b)=>a.g.some(x=>!b.g.includes(x))||Object.keys(a.r).some(k=>!(k in b.r))||Object.entries(a.d).some(([k,o])=>!b.d[k]||!memes(o.v,b.d[k].v)||o.t!==b.d[k].t);
 
-if(typeof module!=="undefined"){module.exports={vide,lis,fusion,manque,etranger};return}
+if(typeof module!=="undefined"){module.exports={vide,lis,lisPrive,fusion,manque,etranger};return}
 
 /* ---------- appareil ---------- */
 const litJ=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}};
@@ -73,12 +82,23 @@ function garde(e){
   if(litJ(localStorage,CLE)?.id!==compte.id){location.reload();throw err("deconnecte")}
   etat=e;try{const s=JSON.stringify(e);localStorage.setItem(base()+"etat",s);brut=s;C.plein=false}catch(x){C.plein=true}
 }
-function efface(id){
+async function efface(id){
   Object.keys(localStorage).filter(k=>k.startsWith("qcmdes.c."+id+".")).forEach(k=>localStorage.removeItem(k));
-  localStorage.removeItem(CLE);localStorage.removeItem("qcmdes.jeton");
+  for(const k of [CLE,"qcmdes.jeton","qcmdes.liste","qcmdes.prefs"])localStorage.removeItem(k);   /* les cours cochés peuvent être personnels */
+  await oublie();
 }
 addEventListener("storage",e=>{if(e.key===CLE||e.key===null)location.reload();else if(compte&&e.newValue&&e.key===base()+"etat")C.surChange?.();else if(compte&&e.newValue&&e.key==="qcmdes.jeton"&&C.etat==="pause")synchro()});
 const range=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){C.plein=true}};
+
+/* copie des questions personnelles sur l'appareil : trop grosse pour localStorage */
+const CACHE="qcmdes.prive",oublie=async()=>{try{await caches.delete(CACHE)}catch(e){}};
+const copie=async()=>{try{return await (await caches.open(CACHE)).match("prive-"+compte.id)||null}catch(e){return null}};
+async function depose(s,md5){
+  try{await (await caches.open(CACHE)).put("prive-"+compte.id,new Response(s,{headers:{"x-md5":md5}}))}catch(e){return false}
+  if((await copie())?.headers.get("x-md5")!==md5)return false;
+  range(base()+"prive",md5);return true;
+}
+if(!compte)oublie();
 
 /* ---------- jeton Google : une heure environ, gardé sur l'appareil pour survivre à la fermeture du site ---------- */
 const jeton=()=>{const j=litJ(localStorage,"qcmdes.jeton");return j&&j.id===compte?.id&&j.exp>Date.now()?j.a:null};
@@ -111,6 +131,26 @@ const poseJeton=j=>localStorage.setItem("qcmdes.jeton",JSON.stringify(j));
 /* ---------- synchronisation : lire, fusionner, n'écrire que s'il manque quelque chose ---------- */
 const fichiers=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${NOM}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime)"}))).json()).files||[])
   .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));   /* même ordre sur tous les appareils */
+const prives=async()=>((await (await api(API+"files?"+new URLSearchParams({spaces:"appDataFolder",q:`name='${PRIVE}'`,orderBy:"createdTime",pageSize:"100",fields:"files(id,createdTime,md5Checksum)"}))).json()).files||[])
+  .sort((a,b)=>(a.createdTime||"").localeCompare(b.createdTime||"")||a.id.localeCompare(b.id));
+/* une fois par ouverture : la copie d'ici suit le fichier du Drive */
+let priveVu=false;
+async function amene(){
+  if(priveVu)return;
+  const f=(await prives())[0],ici=(await copie())?.headers.get("x-md5");
+  if(!f){localStorage.removeItem(base()+"prive");if(ici){await oublie();C.surPrive?.()}}
+  else if(f.md5Checksum!==ici){
+    range(base()+"prive",f.md5Checksum);   /* attendu ici : la série du jour patiente si la copie manque */
+    const s=await (await api(API+"files/"+f.id+"?alt=media")).text();lisPrive(s);
+    if(await depose(s,f.md5Checksum))C.surPrive?.();
+  }
+  priveVu=true;
+}
+async function cree(nom,s){
+  const lim="qcmdes"+Math.random().toString(36).slice(2);
+  const corps=`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:nom,parents:["appDataFolder"]})}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${s}\r\n--${lim}--`;
+  return (await api(ENVOI+"?uploadType=multipart&fields=id,md5Checksum",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+lim},body:corps})).json();
+}
 const pose=s=>{C.etat=s;if(s==="ok")C.quand=new Date();C.surEtat?.(s)};
 async function passe(){
   if(!compte)return;
@@ -120,7 +160,7 @@ async function passe(){
     const l=await fichiers(),kF=base()+"fichier",connu=localStorage.getItem(kF);
     if(!l.length&&connu){
       /* sauvegarde supprimée depuis un autre appareil : ne pas la recréer */
-      try{await api(API+"files/"+encodeURIComponent(connu)+"?fields=id")}catch(e){if(e.code==="absent"){pose("ok");efface(compte.id);location.reload();return}throw e}
+      try{await api(API+"files/"+encodeURIComponent(connu)+"?fields=id")}catch(e){if(e.code==="absent"){pose("ok");await efface(compte.id);location.reload();return}throw e}
       throw err("drive");
     }
     let loin=vide(),premier=null;
@@ -134,16 +174,14 @@ async function passe(){
     const neuf=manque(e,avant);
     if(neuf)garde(e);
     if(!l.length){
-      const lim="qcmdes"+Math.random().toString(36).slice(2);
-      const corps=`--${lim}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:NOM,parents:["appDataFolder"]})}\r\n--${lim}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(e)}\r\n--${lim}--`;
-      const f=await (await api(ENVOI+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+lim},body:corps})).json();
-      range(kF,f.id);envoye=true;
+      range(kF,(await cree(NOM,JSON.stringify(e))).id);envoye=true;
     }else{
       range(kF,l[0].id);envoye=manque(e,premier);
       if(envoye)await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(e)});
       for(const f of l.slice(1))await api(API+"files/"+f.id,{method:"DELETE"});   /* deux premières connexions simultanées */
     }
     sale=manque(lit(),e);if(sale)plusTard();
+    try{await amene()}catch(x){if(x.code==="jeton")throw x;console.warn("Questions personnelles non chargées",x.code||x)}   /* n'empêche jamais la sauvegarde des réponses */
     pose("ok");if(neuf)C.surChange?.();
   }catch(x){pose(x.code==="jeton"?"pause":x.code==="reseau"?"reseau":x.code==="illisible"?"illisible":"erreur");if(!x.code)console.error(x)}
 }
@@ -172,12 +210,27 @@ const C=window.Compte={
     const avait=localStorage.getItem("qcmdes.c."+u.id+".etat");
     localStorage.setItem(CLE,JSON.stringify(u));poseJeton({...j,id:u.id});compte=u;etat=brut=null;
     await synchro();
-    if(C.etat!=="ok"){const c=C.etat;compte=null;if(avait===null)efface(u.id);else{localStorage.removeItem(CLE);localStorage.removeItem("qcmdes.jeton")}throw err(c)}
+    if(C.etat!=="ok"){const c=C.etat;compte=null;if(avait===null)await efface(u.id);else{localStorage.removeItem(CLE);localStorage.removeItem("qcmdes.jeton")}throw err(c)}
     location.reload();
   },
   async reprend(){
     if(!jeton()){const j=await demande({prompt:"",login_hint:compte.mail}),u=await qui(j.a);if(u.id!==compte.id)throw err("autre");poseJeton({...j,id:u.id})}
-    await synchro();
+    priveVu=false;await synchro();
+  },
+  surPrive:null,
+  /* questions personnelles gardées ici, ou null */
+  async prive(){try{const r=await copie();return r?lisPrive(await r.text()):null}catch(e){return null}},
+  get manquePrive(){return !!compte&&localStorage.getItem(base()+"prive")!==null},
+  /* remplace les questions personnelles ; les réponses jointes s'ajoutent, sans rien effacer. À appeler depuis un clic */
+  async importe(s){
+    const x=lisPrive(s),p=x.progression===undefined?null:lis(JSON.stringify(x.progression));delete x.progression;
+    await C.reprend();if(C.etat!=="ok")throw err(C.etat);
+    const t=JSON.stringify(x),l=await prives();
+    const f=l.length?await (await api(ENVOI+"/"+l[0].id+"?uploadType=media&fields=id,md5Checksum",{method:"PATCH",headers:{"Content-Type":"application/json"},body:t})).json():await cree(PRIVE,t);
+    for(const y of l.slice(1))await api(API+"files/"+y.id,{method:"DELETE"});
+    await depose(t,f.md5Checksum);priveVu=true;
+    if(p){garde(fusion(lit(),{...p,g:[]}));sale=true;await synchro();if(C.etat!=="ok")throw err(C.etat)}
+    return x.banque.length;
   },
   /* pas de révocation ici : retirer l'accès effacerait la sauvegarde du Drive */
   async deconnecte(force){
@@ -185,11 +238,11 @@ const C=window.Compte={
     /* un autre appareil a pu écrire au même instant et recouvrir nos réponses : relire avant d'effacer la copie d'ici.
        ponytail: fenêtre réduite, pas nulle ; un fichier par appareil si cela arrive un jour */
     for(let i=0;i<3&&!C.enAttente;i++){await new Promise(ok=>setTimeout(ok,2500));await synchro();if(!envoye)break}
-    if(C.enAttente&&!force)throw err("attente");efface(compte.id);location.reload()},
+    if(C.enAttente&&!force)throw err("attente");await efface(compte.id);location.reload()},
   async supprime(){
     await C.reprend();if(C.etat!=="ok")throw err(C.etat);
-    const p=file.then(async()=>{for(const f of await fichiers())await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
-    const a=jeton();efface(compte.id);
+    const p=file.then(async()=>{for(const f of [...await fichiers(),...await prives()])await api(API+"files/"+f.id,{method:"DELETE"})});file=p.catch(()=>{});await p;clearTimeout(attente);
+    const a=jeton();await efface(compte.id);
     await prepare().then(()=>new Promise(ok=>{setTimeout(ok,3000);google.accounts.oauth2.revoke(a,ok)})).catch(()=>{});
     location.reload();
   }
