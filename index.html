@@ -342,6 +342,8 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 #qTexte.p1 .el,#quiz.corr #qTexte.p1 .el{font-size:16px;line-height:1.4}#qTexte.p2 .el,#quiz.corr #qTexte.p2 .el{font-size:15px;line-height:1.35}
 #quiz.corr #qTete{padding:12px 4px 10px}
 #quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}
+#quiz.s1 #qTete{padding:10px 4px 8px;margin-bottom:8px}#quiz.s1 .prog{height:10px;margin-bottom:8px}#quiz.s1 .meta{margin-bottom:6px}#quiz.s1 .prop{padding:8px 12px;margin-bottom:9px;min-height:54px}#quiz.s1 .prop .l{width:32px;height:32px}#quiz.s1 .prop{grid-template-columns:32px minmax(0,1fr)}
+#quiz.s2 .prop{font-size:15px;line-height:1.38;padding-block:6px;min-height:48px}
 /* question marquée douteuse */
 #quiz.doute.corr .prop,.dt{border-color:var(--or);box-shadow:0 4px 0 var(--or)}#quiz.doute.corr .prop .x .k,.dt .k{background:var(--orBg);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;color:var(--ink)}
 .outils #drap[aria-pressed=true]{color:var(--orT)}
@@ -1167,9 +1169,12 @@ function rendQ(){
   $("drap").setAttribute("aria-pressed",!!F[k]);$("drap").textContent=F[k]?"Marquée douteuse":"Marquer comme douteuse";
   $("signal").hidden=true;$("suiv").hidden=!S.fini;$("suiv").disabled=der;if(S.fini)$("valider").textContent="Retour au bilan";sauve();ajuste();
 }
-/* question longue : le texte rétrécit pour tenir au-dessus des propositions */
-function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
-addEventListener("resize",()=>{if(S.vue==="quiz")ajuste()});
+/* question longue : le texte rétrécit pour tenir au-dessus des propositions ; petit débordement : on resserre, et si rien n'y fait la page garde sa taille et défile */
+function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;
+  const z=$("quiz").classList,D=document.documentElement,c0=t.className,trop=()=>D.scrollHeight>D.clientHeight;z.remove("s1","s2");
+  if(!z.contains("corr")&&trop()){for(const [s2,c] of [[0,c0],[0,c0||"p1"],[1,c0||"p1"],[1,"p2"]]){z.add("s1");z.toggle("s2",!!s2);t.className=c;if(!trop())break}if(trop()){z.remove("s1","s2");t.className=c0}}
+  t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
+let larg=innerWidth;addEventListener("resize",()=>{if(S.vue==="quiz"&&(innerWidth!==larg||!scrollY))ajuste();larg=innerWidth});
 new ResizeObserver(([e])=>document.documentElement.style.setProperty("--haut",e.target.offsetHeight+"px")).observe(document.querySelector("header.top"));
 $("props").addEventListener("click",e=>{
   const b=e.target.closest(".prop");if(!b||b.disabled)return;const k=S.serie[S.i];
