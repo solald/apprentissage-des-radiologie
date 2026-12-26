@@ -344,23 +344,22 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 #quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}
 #quiz.s1 #qTete{padding:10px 4px 8px;margin-bottom:8px}#quiz.s1 .prog{height:10px;margin-bottom:8px}#quiz.s1 .meta{margin-bottom:6px}#quiz.s1 .prop{padding:8px 12px;margin-bottom:9px;min-height:54px}#quiz.s1 .prop .l{width:32px;height:32px}#quiz.s1 .prop{grid-template-columns:32px minmax(0,1fr)}
 #quiz.s2 .prop{font-size:15px;line-height:1.38;padding-block:6px;min-height:48px}
-/* dernier cran, écran court : signaler reste possible après la correction */
+#quiz.relu #prec,#quiz.relu #suiv{min-width:42px;padding:0}#quiz.relu #valider{min-width:0;padding:0 12px}#quiz.relu #verdict{flex:1 0 auto}@media(max-width:349px){#quiz.relu #verdict{display:none}}#prec[hidden],#suiv[hidden]{display:none}
+/* dernier cran, écran court */
 #quiz.s3{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}#quiz.s3 #qTete{padding:6px 4px;margin-bottom:6px}#quiz.s3 .prog{height:6px;margin-bottom:5px}#quiz.s3 .meta{margin-bottom:3px;line-height:1.35}#quiz.s3 .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#quiz.s3 .meta span:first-child{flex:none}
 #quiz.s3 #qTexte,#quiz.s3 #qTexte .el{line-height:1.3}#quiz.s3 .el+.el{margin-top:4px}#quiz.s3 .el+.eq{margin-top:6px}#quiz.s3 .prop{line-height:1.3;padding:4px 10px;min-height:44px;margin-bottom:7px;box-shadow:0 2px 0 var(--line)}#quiz.s3 .prop.on{box-shadow:0 2px 0 var(--acc)}#quiz.s3 .prop .l{width:28px;height:28px}#quiz.s3 .prop{grid-template-columns:28px minmax(0,1fr);gap:8px 10px}
-#quiz.s3 .outils{display:none}#quiz.s3 .qbar{padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#quiz.s3 .qbar .btn{min-height:46px}
+#quiz.s3 .qbar{padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#quiz.s3 .qbar .btn{min-height:46px}
 /* question marquée douteuse */
 #quiz.doute.corr .prop,.dt{border-color:var(--or);box-shadow:0 4px 0 var(--or)}#quiz.doute.corr .prop .x .k,.dt .k{background:var(--orBg);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;color:var(--ink)}
-.outils #drap[aria-pressed=true]{color:var(--orT)}
 .dt{border:2px solid var(--or);border-radius:var(--r);background:var(--card);padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.45}.dt h4{margin:0;font-size:16px;line-height:1.35}.dt .et{color:var(--orT);font-weight:800;font-size:13px}.dt p{margin:9px 0 0}.dt .lien{margin-top:10px}
 #quiz.corr .prop{grid-template-columns:32px minmax(0,1fr);align-items:center;gap:5px 12px;line-height:1.4;padding:9px 12px;margin-bottom:10px;min-height:54px}
 #quiz.corr .prop .l{width:32px;height:32px;align-self:start}
-.outils{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 0}
-.outils button{background:none;border:0;color:var(--mute);min-height:44px;padding:0;font-size:14px;font-weight:700}
-.outils button[aria-pressed=true]{color:var(--acc)}
+.ic{flex:none;width:40px;height:44px;padding:0;border:0;background:none;color:var(--mute);display:grid;place-items:center}.ic[hidden]{display:none}.ic svg{width:25px;height:25px}.ic+.ic{margin-left:-8px}
+#drap[aria-pressed=true]{color:var(--orT)}#drap[aria-pressed=true] circle{fill:var(--orBg)}#sigBtn[aria-expanded=true]{color:var(--acc)}
 #signal{background:var(--soft);border-radius:var(--r);padding:14px;margin:6px 0 0;font-size:14px}
 #signal textarea{width:100%;min-height:80px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;margin:8px 0}
 .qbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:5;transition:background .2s}
-.qbar .wrap{display:flex;gap:12px;align-items:center}#verdict{flex:1;min-width:0}
+.qbar .wrap{display:flex;gap:8px;align-items:center}#valider{line-height:1.2}#verdict{flex:1;min-width:0}
 .qbar.ok{background:var(--okBg);border-color:transparent}.qbar.ko{background:var(--koBg);border-color:transparent}
 #verdict{font-weight:800;font-size:17px;line-height:1.2}
 #verdict.ok{color:var(--okT)}#verdict.ko{color:var(--koT)}
@@ -374,14 +373,13 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
   <div class="meta"><span id="qPos"></span><span id="qCours"></span></div>
   <p id="qTexte"></p></div>
   <div id="props"></div>
-  <div class="outils"><button id="drap" aria-pressed="false">Marquer comme douteuse</button><button id="sigBtn">Signaler une erreur</button></div>
   <div id="signal" hidden>
     <div>Décris le problème (proposition, chiffre, formulation). Le texte part avec le numéro de la question.</div>
     <textarea id="sigTxt"></textarea>
     <div class="row"><a class="btn" id="sigMail" href="#" style="display:inline-grid;place-items:center;text-decoration:none">Envoyer par mail</a><button class="btn ghost" id="sigCopy">Copier</button></div>
     <div id="sigAdr" style="color:var(--mute);margin-top:8px"></div>
   </div>
-  <div class="qbar" id="qbar"><div class="wrap"><button class="btn ghost" id="prec" aria-label="Question précédente">‹</button><button class="btn ghost" id="suiv" aria-label="Question suivante" hidden>›</button><span id="verdict"></span><button class="btn" id="valider">Valider</button></div></div>
+  <div class="qbar" id="qbar"><div class="wrap"><button class="btn ghost" id="prec" aria-label="Question précédente">‹</button><button class="btn ghost" id="suiv" aria-label="Question suivante" hidden>›</button><span id="verdict"></span><button class="ic" id="drap" aria-pressed="false" aria-label="Marquer comme douteuse" title="Marquer comme douteuse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.300 9.300a2.800 2.800 0 1 1 4 2.600c-.9.500-1.300 1-1.300 1.900"/><path d="M12 17v.01"/></svg></button><button class="ic" id="sigBtn" aria-expanded="false" aria-controls="signal" aria-label="Signaler une erreur" title="Signaler une erreur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21.500V3.500c4-2 7 2 14 0v10.500c-7 2-10-2-14 0"/></svg></button><button class="btn" id="valider">Valider</button></div></div>
 </main>
 
 <style>
@@ -492,7 +490,6 @@ select{-webkit-appearance:none;appearance:none}
 /* question courte : les propositions s'étirent jusqu'à la barre du bas au lieu de laisser un vide */
 #quiz:not([hidden],.corr){display:flex;flex-direction:column;min-height:calc(100vh - 61px - env(safe-area-inset-top,0px));min-height:calc(100dvh - 61px - env(safe-area-inset-top,0px))}
 #quiz:not(.corr)>*{flex:none}
-#quiz:not(.corr)>.outils{margin-top:0}
 #quiz:not(.corr)>#props{flex:1 0 auto;display:flex;flex-direction:column}#quiz:not(.corr) .prop{flex:1 0 auto;align-items:center}
 #accueil>*{flex:none}
 #accueil #statsBody .carte:last-child{margin-bottom:0}
@@ -1166,12 +1163,12 @@ function rendQ(){
   $("quiz").classList.toggle("corr",v);$("quiz").classList.toggle("doute",!!F[k]);
   const nf=q.v.filter((t,j)=>t!==!!ch[j]).length;
   $("verdict").className=v?(nf?"ko":"ok"):"";$("qbar").className="qbar"+(v?(nf?" ko":" ok"):"");
-  $("verdict").textContent=v?(nf?`${5-nf}/5 justes`:"Parfait, 5/5"):S.valide[k]?"Réponse enregistrée":"";
+  $("verdict").textContent=v?(S.fini?`${5-nf}/5`:nf?`${5-nf}/5 justes`:"Parfait, 5/5"):S.valide[k]?"Réponse enregistrée":"";
   const der=S.i===S.serie.length-1;
   $("valider").textContent=!S.valide[k]?"Valider":der?"Voir le bilan":"Continuer";
-  $("prec").disabled=S.i===0;
-  $("drap").setAttribute("aria-pressed",!!F[k]);$("drap").textContent=F[k]?"Marquée douteuse":"Marquer comme douteuse";
-  $("signal").hidden=true;$("suiv").hidden=!S.fini;$("suiv").disabled=der;if(S.fini)$("valider").textContent="Retour au bilan";sauve();ajuste();
+  $("prec").hidden=!S.fini;$("prec").disabled=S.i===0;$("quiz").classList.toggle("relu",!!S.fini);
+  $("drap").setAttribute("aria-pressed",!!F[k]);$("drap").title=F[k]?"Marquée douteuse":"Marquer comme douteuse";
+  $("signal").hidden=true;$("sigBtn").setAttribute("aria-expanded",false);$("suiv").hidden=!S.fini;$("suiv").disabled=der;if(S.fini)$("valider").textContent="Retour au bilan";sauve();ajuste();
 }
 /* question longue : le texte rétrécit pour tenir au-dessus des propositions ; petit débordement : on resserre, et si rien n'y fait la page garde sa taille et défile */
 function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;
@@ -1197,8 +1194,8 @@ $("prec").onclick=()=>{if(S.i>0){S.i--;rendQ();scrollTo(0,0)}};
 addEventListener("keydown",e=>{if(S.vue!=="quiz"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const j=L.indexOf(e.key.toUpperCase());if(j>=0&&e.key.length===1){document.querySelector(`.prop[data-j="${j}"]`)?.click()}else if(e.key==="Enter"){e.preventDefault();avance()}else if(e.key==="ArrowLeft")$("prec").click()});
 $("drap").onclick=()=>{const k=S.serie[S.i],q=Q(k);if(F[k])delete F[k];else F[k]=today();ls.set("drapeaux",F);drapeauDb(q,!!F[k]);rendQ()};
 function texteSignal(){const q=Q(S.serie[S.i]);return `Question ${q.id} — ${court(q.m)} — ${q.c}\n${q.q}\n\nProblème : ${$("sigTxt").value}`}
-$("sigBtn").onclick=()=>{$("signal").hidden=!$("signal").hidden;
-  $("sigAdr").textContent=`Adresse : ${MAIL}`;majMail()};
+$("sigBtn").onclick=()=>{const o=$("signal").hidden;$("signal").hidden=!o;$("sigBtn").setAttribute("aria-expanded",o);
+  $("sigAdr").textContent=`Adresse : ${MAIL}`;majMail();if(o)scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"})};
 function majMail(){const q=Q(S.serie[S.i]);$("sigMail").href=`mailto:${MAIL}?subject=${encodeURIComponent("ADR — erreur "+court(q.m)+" "+q.id)}&body=${encodeURIComponent(texteSignal())}`}
 $("sigTxt").addEventListener("input",majMail);
 $("sigCopy").onclick=async()=>{try{await navigator.clipboard.writeText(texteSignal());$("sigCopy").textContent="Copié"}catch(e){$("sigCopy").textContent="Copie impossible"}};
