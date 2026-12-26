@@ -344,6 +344,10 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 #quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}
 #quiz.s1 #qTete{padding:10px 4px 8px;margin-bottom:8px}#quiz.s1 .prog{height:10px;margin-bottom:8px}#quiz.s1 .meta{margin-bottom:6px}#quiz.s1 .prop{padding:8px 12px;margin-bottom:9px;min-height:54px}#quiz.s1 .prop .l{width:32px;height:32px}#quiz.s1 .prop{grid-template-columns:32px minmax(0,1fr)}
 #quiz.s2 .prop{font-size:15px;line-height:1.38;padding-block:6px;min-height:48px}
+/* dernier cran, écran court : signaler reste possible après la correction */
+#quiz.s3{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}#quiz.s3 #qTete{padding:6px 4px;margin-bottom:6px}#quiz.s3 .prog{height:6px;margin-bottom:5px}#quiz.s3 .meta{margin-bottom:3px;line-height:1.35}#quiz.s3 .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#quiz.s3 .meta span:first-child{flex:none}
+#quiz.s3 #qTexte,#quiz.s3 #qTexte .el{line-height:1.3}#quiz.s3 .el+.el{margin-top:4px}#quiz.s3 .el+.eq{margin-top:6px}#quiz.s3 .prop{line-height:1.3;padding:4px 10px;min-height:44px;margin-bottom:7px;box-shadow:0 2px 0 var(--line)}#quiz.s3 .prop.on{box-shadow:0 2px 0 var(--acc)}#quiz.s3 .prop .l{width:28px;height:28px}#quiz.s3 .prop{grid-template-columns:28px minmax(0,1fr);gap:8px 10px}
+#quiz.s3 .outils{display:none}#quiz.s3 .qbar{padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}#quiz.s3 .qbar .btn{min-height:46px}
 /* question marquée douteuse */
 #quiz.doute.corr .prop,.dt{border-color:var(--or);box-shadow:0 4px 0 var(--or)}#quiz.doute.corr .prop .x .k,.dt .k{background:var(--orBg);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;color:var(--ink)}
 .outils #drap[aria-pressed=true]{color:var(--orT)}
@@ -1171,8 +1175,8 @@ function rendQ(){
 }
 /* question longue : le texte rétrécit pour tenir au-dessus des propositions ; petit débordement : on resserre, et si rien n'y fait la page garde sa taille et défile */
 function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;
-  const z=$("quiz").classList,D=document.documentElement,c0=t.className,trop=()=>D.scrollHeight>D.clientHeight;z.remove("s1","s2");
-  if(!z.contains("corr")&&trop()){for(const [s2,c] of [[0,c0],[0,c0||"p1"],[1,c0||"p1"],[1,"p2"]]){z.add("s1");z.toggle("s2",!!s2);t.className=c;if(!trop())break}if(trop()){z.remove("s1","s2");t.className=c0}}
+  const z=$("quiz").classList,D=document.documentElement,c0=t.className,trop=()=>D.scrollHeight>D.clientHeight;z.remove("s1","s2","s3");
+  if(!z.contains("corr")&&trop()){for(const [n,c] of [[1,c0],[1,c0||"p1"],[2,c0||"p1"],[2,"p2"],[3,"p2"]]){z.add("s1");z.toggle("s2",n>1);z.toggle("s3",n>2);t.className=c;if(!trop())break}if(trop()){z.remove("s1","s2","s3");t.className=c0}}
   t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
 let larg=innerWidth;addEventListener("resize",()=>{if(S.vue==="quiz"&&(innerWidth!==larg||!scrollY))ajuste();larg=innerWidth});
 new ResizeObserver(([e])=>document.documentElement.style.setProperty("--haut",e.target.offsetHeight+"px")).observe(document.querySelector("header.top"));
