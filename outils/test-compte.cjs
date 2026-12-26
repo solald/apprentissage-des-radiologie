@@ -41,3 +41,12 @@ a.deepEqual(bilan({...vide(),r:{"M|1.1|a":"AC"}}).reponses[0].faux,["A","C"]);co
 /* cours exclu d'un groupe : ne revient pas */
 {const a=require("assert"),{applique,vide}=require("../compte.js");const e={...vide(),d:{"base/hors-M-01-C":{v:{t:"hors",k:"M|01 C",on:true},t:1}}},x={cours:[{k:"M|01 C",date:"2026-12-01"}]};
 a.equal(applique(e,x),null);e.d["base/hors-M-01-C"].v.on=false;a.ok(applique(e,x));console.log("exclus : ok")}
+/* deux séries du même jour : celle où l'on a répondu l'emporte, dans les deux sens */
+{const a=require("assert"),{fusion,vide,applique}=require("../compte.js"),R=(ids,t,r={})=>({...vide(),r,d:{"reglages/recue":{v:{p:"j",n:2,ids},t}}}),h=(5000).toString(36);
+const x=R(["M|1","M|2"],1000),y=R(["M|3","M|4"],2000,{["M|3|"+h]:"A"});
+for(const f of [fusion(x,y),fusion(y,x)])a.deepEqual(f.d["reglages/recue"].v.ids,["M|3","M|4"]);
+for(const f of [fusion(x,{...y,r:{}}),fusion({...y,r:{}},x)])a.deepEqual(f.d["reglages/recue"].v.ids,["M|1","M|2"]);
+/* cours retiré à la demande : une fois, respecte un recochage, revient une fois terminé */
+const k="faits/M-01-C",e={...vide(),d:{[k]:{v:{k:"M|01 C",actif:true,date:"2026-12-01",src:"manuel"},t:5}}},ret={cours:[],retires:[{k:"M|01 C",le:9}]},z=applique(e,ret);
+a.equal(z.d[k].v.actif,false);a.equal(applique(z,ret),null);a.equal(applique({...e,d:{[k]:{...e.d[k],t:10}}},ret),null);
+const fini=applique(z,{cours:[{k:"M|01 C",date:"2026-12-30"}],retires:ret.retires});a.equal(fini.d[k].v.actif,true);a.equal(applique(fini,{cours:[{k:"M|01 C",date:"2026-12-30"}],retires:ret.retires}),null);console.log("série et retrait : ok")}

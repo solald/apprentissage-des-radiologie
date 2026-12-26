@@ -49,13 +49,15 @@ function lisPrive(s){
 function lisDepot(s){
   let x;try{x=JSON.parse(s)}catch(e){throw err("depot")}
   if(!objet(x)||x.v!==1)throw err("depot");
-  return {cours:(Array.isArray(x.cours)?x.cours:[]).filter(c=>objet(c)&&texte(c.k)&&/^[^|]+\|[^|]+$/.test(c.k)&&jourIso(c.date)),semaine:objet(x.semaine)&&FORMES["reglages/semaine"](x.semaine)?x.semaine:null};
+  return {cours:(Array.isArray(x.cours)?x.cours:[]).filter(c=>objet(c)&&texte(c.k)&&/^[^|]+\|[^|]+$/.test(c.k)&&jourIso(c.date)),retires:(Array.isArray(x.retires)?x.retires:[]).filter(c=>objet(c)&&texte(c.k)&&/^[^|]+\|[^|]+$/.test(c.k)&&nombre(c.le)),semaine:objet(x.semaine)&&FORMES["reglages/semaine"](x.semaine)?x.semaine:null};
 }
 /* un cours déjà connu n'est pas touché : décoché à la main, seul ou dans un groupe, il le reste */
 function applique(e,x){
   const n={...e.d},t=Date.now();let change=false;
   const met=(k,v)=>{n[k]={v,t:Math.max(t,(n[k]?.t||0)+1)};change=true};
-  for(const c of x.cours){const id=c.k.replace(/[^A-Za-z0-9]+/g,"-"),k="faits/"+id;if(!(k in n)&&!n["base/hors-"+id]?.v?.on)met(k,{k:c.k,actif:true,date:c.date,src:"projets"})}
+  for(const c of x.cours){const id=c.k.replace(/[^A-Za-z0-9]+/g,"-"),k="faits/"+id;if((!(k in n)||n[k].v?.src==="retire")&&!n["base/hors-"+id]?.v?.on)met(k,{k:c.k,actif:true,date:c.date,src:"projets"})}
+  /* cours pas encore terminé, retiré à la demande : une seule fois, il revient quand il est terminé ou recoché */
+  for(const c of x.retires||[]){const k="faits/"+c.k.replace(/[^A-Za-z0-9]+/g,"-"),o=n[k];if(o?.v?.actif&&o.t<c.le)met(k,{...o.v,actif:false,src:"retire"})}
   if(x.semaine&&!((n["reglages/semaine"]?.v?.le||0)>=x.semaine.le)){const {semaine,titre,ids,le}=x.semaine;met("reglages/semaine",{semaine,titre,ids,le})}
   return change?{...e,d:n}:null;
 }
@@ -81,6 +83,12 @@ function choisit(k,a,b){
 function fusion(a,b){
   const e={v:1,g:[...new Set([...a.g,...b.g])].sort(),r:{...b.r,...a.r},d:{...b.d}};
   for(const [k,o] of Object.entries(a.d))e.d[k]=e.d[k]?choisit(k,o,e.d[k]):o;
+  /* deux séries du même jour, composées chacune de son côté : celle où l'on a le plus répondu, sinon la première */
+  const x=a.d["reglages/recue"],y=b.d["reglages/recue"];
+  if(x?.v&&y?.v&&x.v.p===y.v.p&&x.v.n===y.v.n&&(x.v.rev||0)===(y.v.rev||0)){
+    const t0=Math.min(x.t,y.t),f=new Set(Object.keys(e.r).filter(k=>parseInt(k.split("|")[2],36)>=t0).map(k=>k.slice(0,k.lastIndexOf("|")))),nb=o=>o.v.ids.filter(k=>f.has(k)).length,d=nb(x)-nb(y);
+    if(d)e.d["reglages/recue"]=d>0?x:y;
+  }
   return e;
 }
 /* lignées sans rien de commun : la sauvegarde a été supprimée puis recréée */

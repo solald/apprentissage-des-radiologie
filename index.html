@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11141b);--ink:light-dark(#171a23,#eef0f5);--mute:light-dark(#6b7280,#9ba3b4);--line:light-dark(#e6e8ee,#272c37);--card:light-dark(#ffffff,#181c25);--soft:light-dark(#f3f5f9,#1b2029);--acc:light-dark(#3b5bfd,#7b93ff);--accD:light-dark(#2840c7,#4f66d9);--acc50:light-dark(#eef1ff,#1c2340);--onacc:#ffffff;--ok:light-dark(#15924f,#4ade80);--okD:light-dark(#0f6e3b,#22a35a);--okBg:light-dark(#dcf7e7,#12301f);--ko:light-dark(#d92d3a,#ff7a83);--koD:light-dark(#a51e29,#c2333d);--okT:light-dark(#0f6e3b,#7be3a4);--koT:light-dark(#a51e29,#ffa3a9);--koBg:light-dark(#ffe3e5,#3a1418);--letter:light-dark(#c7ccd6,#3a414f);--r:16px;--ft:"Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,sans-serif;--fm:"Plus Jakarta Sans",system-ui,sans-serif}
+:root{color-scheme:light dark;--or:light-dark(#f59e0b,#f5a524);--orBg:light-dark(#ffedcc,#4a3208);--orT:light-dark(#a35200,#ffc46b);--bg:light-dark(#ffffff,#11141b);--ink:light-dark(#171a23,#eef0f5);--mute:light-dark(#6b7280,#9ba3b4);--line:light-dark(#e6e8ee,#272c37);--card:light-dark(#ffffff,#181c25);--soft:light-dark(#f3f5f9,#1b2029);--acc:light-dark(#3b5bfd,#7b93ff);--accD:light-dark(#2840c7,#4f66d9);--acc50:light-dark(#eef1ff,#1c2340);--onacc:#ffffff;--ok:light-dark(#15924f,#4ade80);--okD:light-dark(#0f6e3b,#22a35a);--okBg:light-dark(#dcf7e7,#12301f);--ko:light-dark(#d92d3a,#ff7a83);--koD:light-dark(#a51e29,#c2333d);--okT:light-dark(#0f6e3b,#7be3a4);--koT:light-dark(#a51e29,#ffa3a9);--koBg:light-dark(#ffe3e5,#3a1418);--letter:light-dark(#c7ccd6,#3a414f);--r:16px;--ft:"Plus Jakarta Sans",system-ui,sans-serif;--fb:"Plus Jakarta Sans",system-ui,sans-serif;--fm:"Plus Jakarta Sans",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-aff=jour]{color-scheme:light!important}:root[data-aff=nuit]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
@@ -53,7 +53,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 #aff option{background:var(--card);color:var(--ink)}
 #aff:has(select:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 #home::before{content:"";width:8px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
-#syncBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
+#syncBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:4px 14px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}#syncTxt{min-width:0}#syncBar .lnk{flex:none;margin:0;width:auto}
 #connexion a{color:var(--mute)}
 #connexion{padding-block:24px 40px}#connexion h1{font-size:clamp(30px,8vw,42px);margin:0 0 22px;text-wrap:balance}#connexion .leg{font-size:14px}#connexion #cMsg:empty{display:none}
 .etapes{list-style:none;margin:0;padding:0}.etapes li{position:relative;display:flex;gap:16px;padding-bottom:18px}
@@ -313,14 +313,17 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 </main>
 
 <style>
-#quiz{padding-block:16px calc(88px + env(safe-area-inset-bottom,0px))}
+#quiz{padding-block:0 calc(88px + env(safe-area-inset-bottom,0px))}
+/* la question reste en place, seules les propositions défilent ; écran très bas : tout défile */
+#qTete{background:var(--bg);padding:16px 4px 12px;margin:0 -4px 4px}
+@media(min-height:480px){#qTete{position:sticky;top:var(--haut,57px);z-index:4;border-bottom:1px solid var(--line);margin-bottom:12px}#qTexte{max-height:42vh;max-height:42dvh;overflow-y:auto}}
 .prog{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;margin:0 0 14px}
 .prog s{display:block;height:100%;background:var(--ok);border-radius:7px;transition:width .3s}
 .meta{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;font-weight:700}
 .meta span:last-child{color:var(--c,var(--mute))}
-#qTexte{font-weight:800;font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:0 0 16px}
+#qTexte{font-weight:800;font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:0}
 .el,.eq{display:block}.el+.el{margin-top:8px}.el+.eq{margin-top:14px}.el{font-weight:500}.el b,.eq{font-weight:800}
-#qTexte .el{font-size:18px;line-height:1.45;letter-spacing:0}#quiz.corr #qTexte .el{font-size:16.5px;line-height:1.4}#quiz.corr #qTexte .el+.el{margin-top:5px}#quiz.corr #qTexte .el+.eq{margin-top:9px}
+#qTexte.p1{font-size:18px}#qTexte.p2{font-size:16px}#qTexte .el{font-size:18px;line-height:1.45;letter-spacing:0}#quiz.corr #qTexte .el{font-size:16.5px;line-height:1.4}#quiz.corr #qTexte .el+.el{margin-top:5px}#quiz.corr #qTexte .el+.eq{margin-top:9px}
 .prop{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px 12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:13px 14px;margin:0 0 12px;min-height:58px;box-shadow:0 4px 0 var(--line);font-weight:500}
 .prop:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .prop .l{width:36px;height:36px;border-radius:10px;border:2px solid var(--letter);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--mute)}
@@ -336,8 +339,13 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 .prop .x .k{color:var(--mute);font-weight:500}
 .prop .x .k b{color:var(--ink);font-weight:700}
 /* correction : affichage compact ; la question garde sa présentation aérée */
-#quiz.corr{padding-top:12px}
-#quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}#quiz.corr #qTexte{margin-bottom:12px}
+#qTexte.p1 .el,#quiz.corr #qTexte.p1 .el{font-size:16px;line-height:1.4}#qTexte.p2 .el,#quiz.corr #qTexte.p2 .el{font-size:15px;line-height:1.35}
+#quiz.corr #qTete{padding:12px 4px 10px}
+#quiz.corr .prog{height:10px;margin-bottom:8px}#quiz.corr .meta{margin-bottom:6px}
+/* question marquée douteuse */
+#quiz.doute.corr .prop,.dt{border-color:var(--or);box-shadow:0 4px 0 var(--or)}#quiz.doute.corr .prop .x .k,.dt .k{background:var(--orBg);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;color:var(--ink)}
+.outils #drap[aria-pressed=true]{color:var(--orT)}
+.dt{border:2px solid var(--or);border-radius:var(--r);background:var(--card);padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.45}.dt h4{margin:0;font-size:16px;line-height:1.35}.dt .et{color:var(--orT);font-weight:800;font-size:13px}.dt p{margin:9px 0 0}.dt .lien{margin-top:10px}
 #quiz.corr .prop{grid-template-columns:32px minmax(0,1fr);align-items:center;gap:5px 12px;line-height:1.4;padding:9px 12px;margin-bottom:10px;min-height:54px}
 #quiz.corr .prop .l{width:32px;height:32px;align-self:start}
 .outils{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 0}
@@ -346,19 +354,19 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 #signal{background:var(--soft);border-radius:var(--r);padding:14px;margin:6px 0 0;font-size:14px}
 #signal textarea{width:100%;min-height:80px;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px;margin:8px 0}
 .qbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:5;transition:background .2s}
-.qbar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.qbar .wrap{display:flex;gap:12px;align-items:center}#verdict{flex:1;min-width:0}
 .qbar.ok{background:var(--okBg);border-color:transparent}.qbar.ko{background:var(--koBg);border-color:transparent}
 #verdict{font-weight:800;font-size:17px;line-height:1.2}
 #verdict.ok{color:var(--okT)}#verdict.ko{color:var(--koT)}
 .qbar.ok #valider{background:var(--ok);box-shadow:0 4px 0 var(--okD)}
 .qbar.ko #valider{background:var(--ko);box-shadow:0 4px 0 var(--koD)}
-#prec{min-width:52px;padding:0 16px;font-size:20px}
+#prec,#suiv{min-width:48px;padding:0 14px;font-size:20px}
 #valider{min-width:136px}
 </style>
 <main id="quiz" class="wrap" hidden>
-  <div class="prog"><s id="progBar" style="width:0"></s></div>
+  <div id="qTete"><div class="prog"><s id="progBar" style="width:0"></s></div>
   <div class="meta"><span id="qPos"></span><span id="qCours"></span></div>
-  <p id="qTexte"></p>
+  <p id="qTexte"></p></div>
   <div id="props"></div>
   <div class="outils"><button id="drap" aria-pressed="false">Marquer comme douteuse</button><button id="sigBtn">Signaler une erreur</button></div>
   <div id="signal" hidden>
@@ -367,7 +375,7 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
     <div class="row"><a class="btn" id="sigMail" href="#" style="display:inline-grid;place-items:center;text-decoration:none">Envoyer par mail</a><button class="btn ghost" id="sigCopy">Copier</button></div>
     <div id="sigAdr" style="color:var(--mute);margin-top:8px"></div>
   </div>
-  <div class="qbar" id="qbar"><div class="wrap"><button class="btn ghost" id="prec" aria-label="Question précédente">‹</button><span id="verdict"></span><button class="btn" id="valider">Valider</button></div></div>
+  <div class="qbar" id="qbar"><div class="wrap"><button class="btn ghost" id="prec" aria-label="Question précédente">‹</button><button class="btn ghost" id="suiv" aria-label="Question suivante" hidden>›</button><span id="verdict"></span><button class="btn" id="valider">Valider</button></div></div>
 </main>
 
 <style>
@@ -583,7 +591,7 @@ const ico=m=>{const n=court(m)!==m.replace(/^\d\d[a-z]{0,2} /,"")?"livre":/Cardi
 
 /* sans compte, l'accueil est la présentation du site : on revient plutôt aux matières */
 const parent=()=>S.vue!=="reviser"&&(!CO||S.vue==="matiere"||S.vue==="choix")?"reviser":"accueil";
-function montre(v){if(v==="accueil"&&RECHARGE){location.reload();return}if(v==="accueil"&&!CO)v="connexion";S.vue=v;$("retour").textContent=$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil"||v==="connexion";$("profilBtn").hidden=v==="connexion";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve()}
+function montre(v){if(v==="accueil"&&RECHARGE){location.reload();return}if(v==="accueil"&&!CO)v="connexion";S.vue=v;$("retour").textContent=$("home").textContent=parent()==="reviser"?"Matières":"Accueil";vues.forEach(x=>$(x).hidden=x!==v);$("home").hidden=v==="accueil"||v==="connexion";$("profilBtn").hidden=v==="connexion";if(v==="accueil")accueil();if(v==="progression"){stats();courbes()}if(v==="profil"){rendProfil();rendCompte()}if(v==="connexion")ouvreConnexion();if(v==="memo")rendMemo();if(v==="accueil"||v==="reviser")rendListe();scrollTo(0,0);sauve();if(v==="quiz")ajuste()}
 function sauve(){if(S.serie.length)ls.set("serie",S.fini?null:S)}   /* sans série en mémoire (page rouverte), la série gardée reste en place */
 
 /* ---------- chargement ---------- */
@@ -636,9 +644,10 @@ const idDoc=k=>k.replace(/[^A-Za-z0-9]+/g,"-");
 /* série reçue : une par jour ou par semaine selon le plan, composée une fois l'historique lu */
 /* QCM de la semaine déposé par l'assistant : affiché dix jours, tant qu'il reste des questions sans réponse */
 let SEM=null,LIE=false;
+const idsHebdo=()=>{const f=faits();return SEM.ids.filter(k=>IDX[k]&&dansBase(k,f))};   /* seulement les cours de la base */
 function resteHebdo(){
   if(!SEM||Date.now()-SEM.le>864e6)return [];
-  const f=new Set(Object.values(hist).filter(x=>+tps(x)>=SEM.le).map(x=>x.m+"|"+x.id));return SEM.ids.filter(k=>IDX[k]&&!f.has(k));
+  const f=new Set(Object.values(hist).filter(x=>+tps(x)>=SEM.le).map(x=>x.m+"|"+x.id));return idsHebdo().filter(k=>!f.has(k));
 }
 let REC=null,PRET=false,RECHARGE=false;
 const BORNES=()=>PLAN.rythme==="semaine"?{min:10,max:100,pas:10,def:30}:{min:5,max:30,pas:5,def:10};
@@ -649,28 +658,36 @@ function repPeriode(){
   Object.values(hist).forEach(x=>{const t=tps(x),k=x.m+"|"+x.id;if(t&&t>=d&&(!r[k]||t>=tps(r[k])))r[k]=x});
   return r;
 }
+const nomPeriode=()=>(PLAN.rythme==="semaine"?"semaine ":"jour ")+isoJour(periode());
+/* une autre série a été gardée à la synchronisation : celle où l'on répond l'emporte */
+function tienSerie(){
+  if(S.src!=="semaine"||!REC||S.p!==REC.p||S.p!==nomPeriode()||memesIds(S.serie,REC.ids))return;
+  const rep=repPeriode(),nb=l=>l.filter(k=>rep[k]).length;if(nb(REC.ids)>nb(S.serie))return;
+  REC={...REC,ids:S.serie,rev:(REC.rev||0)+1};if(db)db.doc("reglages/recue").set(REC).catch(()=>{});
+}
+const memesIds=(a,b)=>a.length===b.length&&a.every((k,i)=>k===b[i]);
 function serieRecue(){
-  const p=(PLAN.rythme==="semaine"?"semaine ":"jour ")+isoJour(periode()),n=nbRecue();
+  const p=nomPeriode(),n=nbRecue();
   const rep=repPeriode(),f=faits(),la=REC&&REC.p===p&&REC.n===n?REC.ids.filter(k=>IDX[k]&&(rep[k]||dansBase(k,f))):null;   /* cours retiré de la base : ses questions sans réponse sont remplacées */
   if(la&&(la.length>=n||!PRET||Compte.doutePrive&&la.length<REC.ids.length))return la;   /* des QCM retirés de la banque depuis : on complète */
   if(!PRET||Compte.attendPrive)return [];   /* questions personnelles en route : ne pas composer sans elles */
   stats();
   const deja=la||(REC&&REC.p===p?REC.ids.filter(k=>IDX[k]&&rep[k]):[]);
-  const debut=deja.slice(0,n),ids=[...debut,...compose(n-debut.length,new Set([...debut,...Object.keys(rep)]))];
+  const debut=deja.slice(0,n),ids=[...debut,...composeJour(n-debut.length,new Set([...debut,...Object.keys(rep)]))];
   if(!ids.length||la&&ids.length<=la.length)return la||[];
   REC={p,n,ids,rev:la?(REC.rev||0)+1:0};   /* rev : série complétée, elle remplace la première */
   if(db)db.doc("reglages/recue").set(REC).catch(()=>{});
   return ids;
 }
 function majSemaine(){
-  {const r=resteHebdo(),n=r.length&&SEM.ids.filter(k=>IDX[k]).length;$("hebdo").hidden=!r.length;$("hebdoN").textContent=r.length<n?`${n-r.length} faite${n-r.length>1?"s":""} sur ${n}`:`${n} questions`}
+  {const r=resteHebdo(),n=r.length&&idsHebdo().length;$("hebdo").hidden=!r.length;$("hebdoN").textContent=r.length<n?`${n-r.length} faite${n-r.length>1?"s":""} sur ${n}`:`${n} questions`}
   const ids=serieRecue(),rep=repPeriode(),n=ids.length,faites=ids.filter(k=>rep[k]).length,finie=n>0&&faites===n,fait=finie,b=$("semaine");
   b.hidden=!n;b.disabled=fait;b.classList.toggle("fait",fait);b.classList.toggle("main",!fait);$("ctaBox").hidden=n>0&&!fait;
   $("semTitre").textContent=`Série ${PLAN.rythme==="semaine"?"de la semaine":"du jour"}${fait?" terminée":""}`;
 }
 function enregistre(q,choix){
   if(!db)return;
-  const x=Compte.reponse(q.m,q.id,L.split("").filter((l,j)=>!!choix[j]!==q.v[j]));hist[x.k]=x;
+  const x=Compte.reponse(q.m,q.id,L.split("").filter((l,j)=>!!choix[j]!==q.v[j]));hist[x.k]=x;tienSerie();
 }
 async function drapeauDb(q,on){if(!db)return;try{const id=idDoc(cle(q));on?await db.doc("drapeaux/"+id).set({m:q.m,id:q.id,c:q.c,date:new Date().toLocaleString("fr-FR")}):await db.doc("drapeaux/"+id).delete()}catch(e){}}
 /* type de question déduit du texte : la banque ne le renseigne pas */
@@ -720,7 +737,8 @@ function stats(){
     const p=crs[q.m+"|"+q.c]??={c:q.c,n:0,p:0,an:0,ap:0,j:0},v=points(x.faux),t=+tps(x);
     p.n++;p.p+=v;if(t<j0){p.an++;p.ap+=v}else p.j++;
   });
-  const l=Object.entries(crs).filter(([,p])=>p.an>1&&p.ap<p.an).sort(([,a],[,b])=>a.ap/a.an-b.ap/b.an||b.an-a.an).filter(([k,p])=>p.j<5&&fini[k]!==today()).slice(0,1);
+  const fb=faits(),libre=!Object.keys(fb).length;   /* seulement les cours de la base, s'il y en a une */
+  const l=Object.entries(crs).filter(([k,p])=>(libre||k in fb)&&p.an>1&&p.ap<p.an).sort(([,a],[,b])=>a.ap/a.an-b.ap/b.an||b.an-a.an).filter(([k,p])=>p.j<5&&fini[k]!==today()).slice(0,1);
   $("stats").hidden=!l.length;$("statsBody").innerHTML=l.map(([k,p])=>`<button class="carte" data-k="${esc(k)}"><div><b>${esc(court(p.c))}</b><span>${fr(note10(p.p,p.n))}/10</span></div></button>`).join("");
 }
 
@@ -753,7 +771,7 @@ function rtSync(){return rtFile=rtFile.then(async()=>{
 }).catch(()=>{})}
 /* la réponse compte dès le clic sur Vrai ou Faux, même si on quitte avant « Suivante » */
 function rtNote(id,ok){let R=ls.get("retenus",{});if(R.j!==today())R={j:today(),vus:[]};R.rates=(R.rates||[]).filter(x=>x!==id);(ok?R.vus:R.rates).push(id);ls.set("retenus",R);rtSync()}
-function retenir(){const n=rtListe().reste.length,s=n>1?"s":"";$("retenir").hidden=!n;$("rtN").textContent=n?`${n} proposition${s} ratée${s} aujourd'hui, à retrouver`:""}
+function retenir(){const n=rtListe().reste.length,s=n>1?"s":"";$("retenir").hidden=!n;$("rtN").textContent=n?`${n} proposition${s} erronée${s}, à retrouver`:""}
 $("retenir").onclick=()=>{RT=null;montre("memo")};
 function rendMemo(){
   const {l,reste}=rtListe();
@@ -911,6 +929,17 @@ function compose(nb,pris){
   r.push(...pioche(recents,nb-r.length,pris));
   if(r.length<nb)r.push(...pioche(vieux,nb-r.length,pris));
   return melange(r).sort((a,b)=>(IDX[a].n||2)-(IDX[b].n||2));
+}
+/* série du jour : questions jamais faites d'abord, puis les plus anciennement faites ; aucune erreur rejouée exprès */
+function composeJour(nb,pris){
+  const base=faits(),der={};if(nb<1)return [];
+  Object.values(hist).forEach(x=>{const k=x.m+"|"+x.id,t=+tps(x)||0;if(!(k in der)||t>der[k])der[k]=t});
+  const lim=new Date();lim.setDate(lim.getDate()-14);const j=isoJour(lim),tous=melange(Object.keys(base)),recents=tous.filter(k=>base[k]>=j),vieux=tous.filter(k=>base[k]<j);
+  const vues=new Set([...pris,...Object.keys(der)]),r=pioche(vieux,recents.length?Math.round(.2*nb):nb,vues);
+  r.push(...pioche(recents,nb-r.length,vues));r.push(...pioche(vieux,nb-r.length,vues));
+  const niv=(a,b)=>(IDX[a].n||2)-(IDX[b].n||2);melange(r);r.sort(niv);
+  const faites=tous.flatMap(k=>QC()[k]||[]).map(cle).filter(k=>k in der&&!pris.has(k)).sort((a,b)=>der[a]-der[b]);
+  return [...r,...faites.slice(0,nb-r.length).sort(niv)];
 }
 function entraine(){
   stats();const r=compose(parSerie(),new Set());
@@ -1104,7 +1133,7 @@ $("reprise").onclick=()=>{S=ls.get("serie",S);rendQ();montre("quiz")};
 $("hebdo").onclick=()=>{const r=resteHebdo();if(r.length)demarre(r,"entrainement","libre")};
 $("semaine").onclick=()=>{
   const keys=serieRecue(),rep=repPeriode();if(!keys.length)return;
-  S={vue:"quiz",serie:keys,i:0,rep:{},valide:{},mode:"entrainement",src:"semaine"};
+  S={vue:"quiz",serie:keys,i:0,rep:{},valide:{},mode:"entrainement",src:"semaine",p:nomPeriode()};
   keys.forEach(k=>{const h=rep[k];if(h){S.rep[k]=Q(k).v.map((v,j)=>v!==h.faux.includes(L[j]));S.valide[k]=true}});
   const j=keys.findIndex(k=>!S.valide[k]);
   if(j<0){fin();montre("fin")}else{S.i=j;rendQ();montre("quiz")}
@@ -1127,7 +1156,7 @@ function rendQ(){
       const jug=q.v[j]?(ch[j]?"cochée, juste":"oubliée"):(ch[j]?"cochée à tort":"non cochée, juste");
       x=`<span class="x"><span class="pill${q.v[j]?" v":""}">${q.v[j]?"Vraie":"Fausse"}</span><span class="jug">${bon?"✓":"✗"} ${jug}</span>${q.k[j]?(()=>{const m=q.k[j].match(/^(.{4,140}?[.!?])\s+(.*)$/s);return m?`<span class="k"><b>${esc(m[1])}</b> ${esc(m[2])}</span>`:`<span class="k"><b>${esc(q.k[j])}</b></span>`})():""}</span>`}
     return `<button class="prop${cls}" data-j="${j}" aria-pressed="${!!ch[j]}"${v||S.valide[k]?" disabled":""}><span class="l">${L[j]}</span><span>${esc(p)}</span>${x}</button>`}).join("");
-  $("quiz").classList.toggle("corr",v);
+  $("quiz").classList.toggle("corr",v);$("quiz").classList.toggle("doute",!!F[k]);
   const nf=q.v.filter((t,j)=>t!==!!ch[j]).length;
   $("verdict").className=v?(nf?"ko":"ok"):"";$("qbar").className="qbar"+(v?(nf?" ko":" ok"):"");
   $("verdict").textContent=v?(nf?`${5-nf}/5 justes`:"Parfait, 5/5"):S.valide[k]?"Réponse enregistrée":"";
@@ -1135,19 +1164,24 @@ function rendQ(){
   $("valider").textContent=!S.valide[k]?"Valider":der?"Voir le bilan":"Continuer";
   $("prec").disabled=S.i===0;
   $("drap").setAttribute("aria-pressed",!!F[k]);$("drap").textContent=F[k]?"Marquée douteuse":"Marquer comme douteuse";
-  $("signal").hidden=true;sauve();
+  $("signal").hidden=true;$("suiv").hidden=!S.fini;$("suiv").disabled=der;if(S.fini)$("valider").textContent="Retour au bilan";sauve();ajuste();
 }
+/* question longue : le texte rétrécit pour tenir au-dessus des propositions */
+function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;document.documentElement.style.setProperty("--haut",document.querySelector("header.top").offsetHeight+"px");t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
+addEventListener("resize",()=>{if(S.vue==="quiz")ajuste()});
 $("props").addEventListener("click",e=>{
   const b=e.target.closest(".prop");if(!b||b.disabled)return;const k=S.serie[S.i];
   const ch=[...(S.rep[k]||[false,false,false,false,false])];ch[+b.dataset.j]=!ch[+b.dataset.j];S.rep[k]=ch;rendQ();
 });
 function avance(){
+  if(S.fini){fin();montre("fin");return}
   const k=S.serie[S.i],q=Q(k);
   if(!S.valide[k]){S.rep[k]=S.rep[k]||[false,false,false,false,false];S.valide[k]=true;enregistre(q,S.rep[k]);
     if(S.mode==="entrainement"){rendQ();return}}
   if(S.i<S.serie.length-1){S.i++;rendQ();scrollTo(0,0)}else{S.fini=true;fin();montre("fin")}
 }
 $("valider").onclick=avance;
+$("suiv").onclick=()=>{if(S.i<S.serie.length-1){S.i++;rendQ();scrollTo(0,0)}};
 $("prec").onclick=()=>{if(S.i>0){S.i--;rendQ();scrollTo(0,0)}};
 addEventListener("keydown",e=>{if(S.vue!=="quiz"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const j=L.indexOf(e.key.toUpperCase());if(j>=0&&e.key.length===1){document.querySelector(`.prop[data-j="${j}"]`)?.click()}else if(e.key==="Enter"){e.preventDefault();avance()}else if(e.key==="ArrowLeft")$("prec").click()});
 $("drap").onclick=()=>{const k=S.serie[S.i],q=Q(k);if(F[k])delete F[k];else F[k]=today();ls.set("drapeaux",F);drapeauDb(q,!!F[k]);rendQ()};
@@ -1169,10 +1203,11 @@ function fin(){
     return `<button class="rev" data-i="${i}"><i class="${nf?"ko":""}"></i><span>${esc(q.q)}</span>${nf?`<small>${det}</small>`:""}</button>`});
   $("finScore").textContent=`${sans} / ${ks.length}`;$("finScore").style.color=sans/ks.length>=.5?"var(--ok)":"var(--ko)";
   $("finTxt").textContent=`${sans>1?"questions réussies":"question réussie"} sans aucune erreur · ${Math.round(100*ok/(5*ks.length))} % des propositions justes`;
-  $("finListe").innerHTML=lignes.join("");
+  const dt=ks.map((k,i)=>[k,i]).filter(([k])=>F[k]).map(([k,i])=>{const q=Q(k);return `<article class="dt"><span class="et">Marquée douteuse</span><h4>${enonce(q.q)}</h4>${q.p.map((p,j)=>`<p><b>${L[j]}. ${q.v[j]?"Vraie":"Fausse"}.</b> ${esc(p)}${q.k[j]?` <span class="k">${esc(q.k[j])}</span>`:""}</p>`).join("")}<button class="btn ghost lien rev-dt" data-i="${i}">Voir ma réponse</button></article>`});
+  $("finListe").innerHTML=dt.join("")+lignes.join("");
   $("refaire").hidden=!err.length;S.err=err;ls.set("serie",null);
 }
-$("finListe").addEventListener("click",e=>{const b=e.target.closest(".rev");if(!b)return;S.i=+b.dataset.i;rendQ();montre("quiz")});
+$("finListe").addEventListener("click",e=>{const b=e.target.closest(".rev,.rev-dt");if(!b)return;S.i=+b.dataset.i;rendQ();montre("quiz")});
 $("refaire").onclick=()=>demarre(S.err,"entrainement","revoir");
 
 /* ---------- banque ---------- */
