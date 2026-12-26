@@ -379,10 +379,13 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 </main>
 
 <style>
-#fin{padding-block:28px 60px}
-#fin h2{font-size:30px}
-#finScore{font-weight:800;font-size:64px;letter-spacing:-.03em;color:var(--ok);line-height:1;margin:18px 0 6px}
-#finTxt{color:var(--mute);margin:0 0 20px;font-weight:600}
+#fin{padding-block:0 calc(104px + env(safe-area-inset-bottom,0px))}
+#fin .qbar .wrap{display:flex;gap:10px}#fin .qbar .btn{padding:0 12px;line-height:1.2}#refaire{flex:1}#retour{flex:none}#refaire[hidden]+#retour{flex:1}
+#finTete{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;background:var(--bg);padding:16px 4px 12px;margin:0 -4px 14px;border-bottom:1px solid var(--line)}
+@media(min-height:480px){#finTete{position:sticky;top:var(--haut,57px);z-index:4}}
+#fin h2{font-size:24px;margin:0}
+#finScore{font-weight:800;font-size:44px;letter-spacing:-.03em;color:var(--ok);line-height:1;white-space:nowrap}
+#finTxt{grid-column:1/-1;color:var(--mute);margin:0;font-size:15px;font-weight:600}
 .rev{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 12px;width:100%;text-align:left;background:none;border:0;border-top:2px solid var(--line);padding:14px 0;min-height:52px;font-weight:600}
 .rev i{width:14px;height:14px;border-radius:5px;background:var(--ok);margin-top:4px}
 .rev i.ko{background:var(--ko)}
@@ -390,11 +393,9 @@ main:has(.dockTog[aria-expanded=true]){padding-bottom:calc(400px + env(safe-area
 .pile{display:grid;gap:12px;margin-top:22px}
 </style>
 <main id="fin" class="wrap" hidden>
-  <h2>Bilan de la série</h2>
-  <div id="finScore"></div>
-  <p id="finTxt"></p>
+  <div id="finTete"><h2>Bilan de la série</h2><div id="finScore"></div><p id="finTxt"></p></div>
   <div id="finListe"></div>
-  <div class="pile"><button class="btn" id="refaire">Refaire les questions ratées</button><button class="btn ghost" id="retour">Accueil</button></div>
+  <div class="qbar"><div class="wrap"><button class="btn" id="refaire">Refaire les questions ratées</button><button class="btn ghost" id="retour">Accueil</button></div></div>
 </main>
 
 <style>
@@ -1167,8 +1168,9 @@ function rendQ(){
   $("signal").hidden=true;$("suiv").hidden=!S.fini;$("suiv").disabled=der;if(S.fini)$("valider").textContent="Retour au bilan";sauve();ajuste();
 }
 /* question longue : le texte rétrécit pour tenir au-dessus des propositions */
-function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;document.documentElement.style.setProperty("--haut",document.querySelector("header.top").offsetHeight+"px");t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
+function ajuste(){const t=$("qTexte");if(!t.clientHeight)return;t.className="";for(const c of ["p1","p2"])if(t.scrollHeight>innerHeight*.36)t.className=c;t.tabIndex=t.scrollHeight>t.clientHeight+1?0:-1}
 addEventListener("resize",()=>{if(S.vue==="quiz")ajuste()});
+new ResizeObserver(([e])=>document.documentElement.style.setProperty("--haut",e.target.offsetHeight+"px")).observe(document.querySelector("header.top"));
 $("props").addEventListener("click",e=>{
   const b=e.target.closest(".prop");if(!b||b.disabled)return;const k=S.serie[S.i];
   const ch=[...(S.rep[k]||[false,false,false,false,false])];ch[+b.dataset.j]=!ch[+b.dataset.j];S.rep[k]=ch;rendQ();
